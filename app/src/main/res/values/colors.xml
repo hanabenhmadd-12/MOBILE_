@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="primary">#1E3A8A</color>
+    <color name="primary_dark">#1E293B</color>
+    <color name="colorAccent">#2563EB</color>
+    <color name="secondary">#0D9488</color>
+    <color name="background">#F8FAFC</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="text_primary">#1F2937</color>
+    <color name="text_secondary">#6B7280</color>
+    <color name="error">#DC2626</color>
+    <color name="success">#16A34A</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="black">#FF000000</color>
+    <color name="gray_light">#E2E8F0</color>
+
+    <!-- Colors Mentions Notes -->
+    <color name="mention_ajourne">#DC2626</color>
+    <color name="mention_passable">#D97706</color>
+    <color name="mention_assez_bien">#2563EB</color>
+    <color name="mention_bien">#059669</color>
+    <color name="mention_tres_bien">#15803D</color>
+</resources>

@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">UniConnect FSS</string>
+    <string name="title_login">Connexion</string>
+    <string name="title_register">Inscription</string>
+    <string name="hint_nom">Nom et Prénom</string>
+    <string name="hint_email">Adresse Email</string>
+    <string name="hint_password">Mot de passe</string>
+    <string name="btn_login">Se connecter</string>
+    <string name="btn_register">S\'inscrire</string>
+    <string name="prompt_no_account">Pas encore de compte ? S\'inscrire</string>
+    <string name="prompt_has_account">Déjà un compte ? Se connecter</string>
+    <string name="label_role">Rôle :</string>
+    <string name="role_etudiant">Étudiant</string>
+    <string name="role_enseignant">Enseignant</string>
+    <string name="label_filiere">Filière :</string>
+    <string name="label_matiere">Matière :</string>
+    <string name="label_filieres_enseignant">Sélectionnez vos filières :</string>
+    <string name="label_matieres_enseignant">Sélectionnez vos matières :</string>
+
+    <!-- Validation et Erreurs -->
+    <string name="err_champs_vides">Veuillez remplir tous les champs obligatoires.</string>
+    <string name="err_email_invalide">Veuillez saisir une adresse email valide.</string>
+    <string name="err_password_court">Le mot de passe doit contenir au moins 6 caractères.</string>
+    <string name="err_filiere_non_selectionnee">Veuillez sélectionner au moins une filière.</string>
+    <string name="err_matiere_non_selectionnee">Veuillez sélectionner au moins une matière.</string>
+    <string name="err_auth_failed">Échec de l\'authentification : %1$s</string>
+    <string name="msg_connexion_reussie">Connexion réussie !</string>
+    <string name="msg_inscription_reussie">Inscription réussie !</string>
+
+    <!-- Titres Accueils -->
+    <string name="title_home_etudiant">Espace Étudiant</string>
+    <string name="title_home_enseignant">Espace Enseignant</string>
+    <string name="welcome_etudiant">Bienvenue, %1$s !</string>
+    <string name="welcome_enseignant">Bienvenue, Prof. %1$s !</string>
+    <string name="btn_deconnexion">Se déconnecter</string>
+
+    <!-- Menu Étudiant -->
+    <string name="btn_menu_consulter_cours">Consulter les Cours et TPs</string>
+    <string name="btn_menu_deposer_cr">Déposer un Compte Rendu</string>
+    <string name="btn_menu_consulter_notes">Consulter mes Notes</string>
+    <string name="btn_menu_messages">Messagerie / Enseignants</string>
+
+    <!-- Menu Enseignant -->
+    <string name="btn_menu_publier_cours">Publier un Cours / TP</string>
+    <string name="btn_menu_mes_cours">Consulter mes Documents</string>
+    <string name="btn_menu_saisir_notes">Saisir les Notes</string>
+    <string name="btn_menu_consulter_cr">Consulter les Comptes Rendus</string>
+    <string name="btn_menu_messages_enseignant">Messagerie / Étudiants</string>
+
+    <!-- Document & Publication -->
+    <string name="title_publier_cours">Publier un Cours / TP</string>
+    <string name="hint_titre_document">Titre du document (ex: Chapitre 1 - Android)</string>
+    <string name="label_type_document">Type de document :</string>
+    <string name="btn_choisir_fichier">Sélectionner un fichier (PDF, Doc)</string>
+    <string name="aucun_fichier_selectionne">Aucun fichier sélectionné</string>
+    <string name="btn_publier">Publier le document</string>
+    <string name="msg_publier_succes">Document publié avec succès !</string>
+    <string name="err_fichier_requis">Veuillez choisir un fichier à publier.</string>
+
+    <!-- Consultation Documents -->
+    <string name="title_cours_tps">Cours et Travaux Pratiques</string>
+    <string name="filter_tous">Tous</string>
+    <string name="filter_cours">Cours</string>
+    <string name="filter_tp">TP</string>
+    <string name="empty_documents">Aucun document disponible pour le moment.</string>
+    <string name="btn_ouvrir_document">Télécharger / Ouvrir</string>
+    <string name="label_par">Par : %1$s</string>
+    <string name="label_date">Date : %1$s</string>
+
+    <!-- Phase 3 : Notes -->
+    <string name="title_saisie_notes">Saisie des Notes d\'Examen</string>
+    <string name="title_mes_notes">Mes Notes &amp; Évaluations</string>
+    <string name="btn_charger_etudiants">Afficher la liste des étudiants</string>
+    <string name="empty_etudiants_notes">Aucun étudiant inscrit dans cette filière.</string>
+    <string name="empty_notes_etudiant">Aucune note n\'a encore été publiée pour vous.</string>
+    <string name="hint_note_valeur">Note / 20</string>
+    <string name="btn_enregistrer_note">Enregistrer</string>
+    <string name="msg_note_enregistree">Note enregistrée pour %1$s !</string>
+    <string name="err_note_invalide">Note invalide. Saisissez une valeur entre 0 et 20.</string>
+    <string name="label_moyenne_generale">Moyenne générale : %1$.2f / 20</string>
+
+    <!-- Mentions -->
+    <string name="mention_ajourne">Ajourné</string>
+    <string name="mention_passable">Passable</string>
+    <string name="mention_assez_bien">Assez Bien</string>
+    <string name="mention_bien">Bien</string>
+    <string name="mention_tres_bien">Très Bien</string>
+
+    <!-- Phase 4 : Comptes Rendus -->
+    <string name="title_deposer_cr">Déposer un Compte Rendu</string>
+    <string name="title_consulter_cr">Comptes Rendus Remis</string>
+    <string name="label_choix_document">Sélectionnez le cours/TP concerné :</string>
+    <string name="btn_deposer_cr">Envoyer le compte rendu</string>
+    <string name="msg_cr_depose_succes">Compte rendu déposé avec succès !</string>
+    <string name="empty_comptes_rendus">Aucun compte rendu soumis pour le moment.</string>
+    <string name="label_soumis_par">Étudiant : %1$s</string>
+    <string name="label_document_ref">Pour le TP : %1$s</string>
+
+    <!-- Phase 4 : Messagerie -->
+    <string name="title_messages">Discussions</string>
+    <string name="hint_message_input">Écrivez un message...</string>
+    <string name="btn_envoyer">Envoyer</string>
+    <string name="empty_contacts">Aucun interlocuteur trouvé.</string>
+    <string name="empty_chat_messages">Aucun message. Commencez la discussion !</string>
+
+    <!-- String-arrays -->
+    <string-array name="array_filieres">
+        <item>LSI1</item>
+        <item>LSI2</item>
+        <item>LSI3</item>
+        <item>LSI4</item>
+        <item>LFIG1</item>
+        <item>LFIG2</item>
+    </string-array>
+
+    <string-array name="array_matieres">
+        <item>Développement Mobile</item>
+        <item>Analyse de Données</item>
+        <item>Sécurité Informatique</item>
+        <item>Apprentissage Automatique</item>
+        <item>Réseaux</item>
+        <item>Génie Logiciel</item>
+    </string-array>
+
+    <string-array name="array_types_doc">
+        <item>Cours</item>
+        <item>TP</item>
+    </string-array>
+
+    <string-array name="array_filtres_doc">
+        <item>Tous</item>
+        <item>Cours</item>
+        <item>TP</item>
+    </string-array>
+</resources>
