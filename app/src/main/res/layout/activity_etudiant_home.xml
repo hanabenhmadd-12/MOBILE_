@@ -12,37 +12,63 @@
         android:orientation="vertical"
         android:padding="24dp">
 
-        <!-- Header Profil Étudiant -->
+        <!-- Header Profil Étudiant 3D -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:cardCornerRadius="16dp"
-            app:cardElevation="4dp"
-            android:layout_marginBottom="24dp">
+            app:cardCornerRadius="20dp"
+            app:cardElevation="8dp"
+            app:strokeColor="@color/card_3d_stroke"
+            app:strokeWidth="1.5dp"
+            app:cardBackgroundColor="@color/surface"
+            android:layout_marginBottom="28dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="20dp">
+                android:padding="22dp">
 
-                <TextView
-                    android:id="@+id/tvTitreHomeEtudiant"
-                    android:layout_width="wrap_content"
+                <LinearLayout
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/title_home_etudiant"
-                    android:textSize="22sp"
-                    android:textStyle="bold"
-                    android:textColor="@color/primary" />
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <androidx.cardview.widget.CardView
+                        android:layout_width="52dp"
+                        android:layout_height="52dp"
+                        app:cardCornerRadius="16dp"
+                        app:cardElevation="4dp">
+
+                        <ImageView
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:contentDescription="@string/fss_signature"
+                            android:scaleType="centerCrop"
+                            android:src="@drawable/fss_logo" />
+                    </androidx.cardview.widget.CardView>
+
+                    <TextView
+                        android:id="@+id/tvTitreHomeEtudiant"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="14dp"
+                        android:text="@string/title_home_etudiant"
+                        android:textColor="@color/primary"
+                        android:textSize="22sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
 
                 <TextView
                     android:id="@+id/tvNomEtudiant"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/welcome_etudiant"
-                    android:textSize="16sp"
+                    android:textSize="17sp"
+                    android:textStyle="bold"
                     android:textColor="@color/text_primary"
-                    android:layout_marginTop="8dp" />
+                    android:layout_marginTop="12dp" />
 
                 <TextView
                     android:id="@+id/tvFiliereEtudiant"
@@ -55,16 +81,18 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Menu Actions -->
+        <!-- Menu Actions 3D Tactiles -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnConsulterCours"
             android:layout_width="match_parent"
             android:layout_height="56dp"
             android:text="@string/btn_menu_consulter_cours"
             android:textSize="15sp"
-            app:cornerRadius="12dp"
+            android:textStyle="bold"
+            app:cornerRadius="16dp"
+            android:elevation="6dp"
             android:backgroundTint="@color/primary"
-            android:layout_marginBottom="12dp" />
+            android:layout_marginBottom="14dp" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnConsulterNotes"
@@ -73,9 +101,13 @@
             android:layout_height="56dp"
             android:text="@string/btn_menu_consulter_notes"
             android:textSize="15sp"
+            android:textStyle="bold"
             android:textColor="@color/primary"
-            app:cornerRadius="12dp"
-            android:layout_marginBottom="12dp" />
+            app:strokeColor="@color/primary"
+            app:strokeWidth="1.5dp"
+            app:cornerRadius="16dp"
+            android:elevation="2dp"
+            android:layout_marginBottom="14dp" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnDeposerCR"
@@ -84,9 +116,13 @@
             android:layout_height="56dp"
             android:text="@string/btn_menu_deposer_cr"
             android:textSize="15sp"
+            android:textStyle="bold"
             android:textColor="@color/primary"
-            app:cornerRadius="12dp"
-            android:layout_marginBottom="12dp" />
+            app:strokeColor="@color/primary"
+            app:strokeWidth="1.5dp"
+            app:cornerRadius="16dp"
+            android:elevation="2dp"
+            android:layout_marginBottom="14dp" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnMessagesEtudiant"
@@ -95,17 +131,24 @@
             android:layout_height="56dp"
             android:text="@string/btn_menu_messages"
             android:textSize="15sp"
+            android:textStyle="bold"
             android:textColor="@color/primary"
-            app:cornerRadius="12dp"
-            android:layout_marginBottom="24dp" />
+            app:strokeColor="@color/primary"
+            app:strokeWidth="1.5dp"
+            app:cornerRadius="16dp"
+            android:elevation="2dp"
+            android:layout_marginBottom="28dp" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnDeconnexionEtudiant"
             android:layout_width="match_parent"
-            android:layout_height="50dp"
+            android:layout_height="52dp"
             android:text="@string/btn_deconnexion"
+            android:textSize="15sp"
+            android:textStyle="bold"
             android:backgroundTint="@color/error"
-            app:cornerRadius="12dp" />
+            android:elevation="4dp"
+            app:cornerRadius="14dp" />
 
     </LinearLayout>
 </ScrollView>

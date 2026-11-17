@@ -56,6 +56,24 @@
             android:name=".vue.NotesActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".vue.DeposerCRActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".vue.ConsulterCRActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".vue.MessagesActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".vue.ChatActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
     </application>
 
 </manifest>

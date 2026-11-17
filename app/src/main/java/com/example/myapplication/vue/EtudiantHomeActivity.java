@@ -11,9 +11,11 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.myapplication.R;
 import com.example.myapplication.controller.AuthController;
+import com.example.myapplication.model.Etudiant;
+import com.example.myapplication.model.Utilisateur;
 
 /**
- * Activité d'accueil principale pour les Étudiants.
+ * Activité d'accueil principale pour les Étudiants avec rechargement automatique du profil et animations fluides.
  */
 public class EtudiantHomeActivity extends AppCompatActivity {
 
@@ -39,6 +41,14 @@ public class EtudiantHomeActivity extends AppCompatActivity {
         authController = new AuthController();
         recupererIntentData();
         init();
+
+        UiMotion.animateScreen(findViewById(android.R.id.content));
+        UiMotion.animateViewsCascade(btnConsulterCours, btnConsulterNotes, btnDeposerCR, btnMessagesEtudiant, btnDeconnexionEtudiant);
+
+        // Si la filière n'est pas dans l'intent (ex: relance de l'app), on la récupère du profil Firestore
+        if (filiereEtudiant == null || nomEtudiant == null) {
+            chargerProfilEtudiant();
+        }
     }
 
     private void recupererIntentData() {
@@ -47,6 +57,28 @@ public class EtudiantHomeActivity extends AppCompatActivity {
             nomEtudiant = intent.getStringExtra("user_nom");
             filiereEtudiant = intent.getStringExtra("user_filiere");
         }
+    }
+
+    private void chargerProfilEtudiant() {
+        authController.verifierUtilisateurConnecte(new AuthController.AuthCallback() {
+            @Override
+            public void onSuccess(Utilisateur utilisateur) {
+                if (utilisateur != null) {
+                    nomEtudiant = utilisateur.getNom();
+                    tvNomEtudiant.setText(getString(R.string.welcome_etudiant, nomEtudiant));
+
+                    if (utilisateur instanceof Etudiant) {
+                        filiereEtudiant = ((Etudiant) utilisateur).getFiliere();
+                        tvFiliereEtudiant.setText(getString(R.string.label_filiere_value, filiereEtudiant));
+                    }
+                }
+            }
+
+            @Override
+            public void onFailure(String message) {
+                // Pas de profil connecté
+            }
+        });
     }
 
     private void init() {
@@ -63,56 +95,47 @@ public class EtudiantHomeActivity extends AppCompatActivity {
             tvNomEtudiant.setText(getString(R.string.welcome_etudiant, nomEtudiant));
         }
         if (filiereEtudiant != null) {
-            String labelFiliere = getString(R.string.label_filiere) + " " + filiereEtudiant;
-            tvFiliereEtudiant.setText(labelFiliere);
+            tvFiliereEtudiant.setText(getString(R.string.label_filiere_value, filiereEtudiant));
         }
 
         // Action : Consulter Cours & TPs
-        btnConsulterCours.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent intent = new Intent(EtudiantHomeActivity.this, CoursActivity.class);
-                intent.putExtra("user_role", "etudiant");
-                intent.putExtra("user_filiere", filiereEtudiant);
-                startActivity(intent);
-            }
+        btnConsulterCours.setOnClickListener(v -> {
+            UiMotion.animatePress(btnConsulterCours);
+            Intent intent = new Intent(EtudiantHomeActivity.this, CoursActivity.class);
+            intent.putExtra("user_role", "etudiant");
+            intent.putExtra("user_filiere", filiereEtudiant);
+            startActivity(intent);
         });
 
         // Action : Consulter Notes
-        btnConsulterNotes.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent intent = new Intent(EtudiantHomeActivity.this, NotesActivity.class);
-                startActivity(intent);
-            }
+        btnConsulterNotes.setOnClickListener(v -> {
+            UiMotion.animatePress(btnConsulterNotes);
+            Intent intent = new Intent(EtudiantHomeActivity.this, NotesActivity.class);
+            startActivity(intent);
         });
 
-        // Action : Déposer Compte Rendu (Phase 4)
-        btnDeposerCR.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Toast.makeText(EtudiantHomeActivity.this, "Dépôt de compte rendu bientôt disponible (Phase 4)", Toast.LENGTH_SHORT).show();
-            }
+        // Action : Déposer Compte Rendu
+        btnDeposerCR.setOnClickListener(v -> {
+            UiMotion.animatePress(btnDeposerCR);
+            Intent intent = new Intent(EtudiantHomeActivity.this, DeposerCRActivity.class);
+            startActivity(intent);
         });
 
-        // Action : Messagerie (Phase 4)
-        btnMessagesEtudiant.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Toast.makeText(EtudiantHomeActivity.this, "Messagerie bientôt disponible (Phase 4)", Toast.LENGTH_SHORT).show();
-            }
+        // Action : Messagerie
+        btnMessagesEtudiant.setOnClickListener(v -> {
+            UiMotion.animatePress(btnMessagesEtudiant);
+            Intent intent = new Intent(EtudiantHomeActivity.this, MessagesActivity.class);
+            startActivity(intent);
         });
 
         // Action : Déconnexion
-        btnDeconnexionEtudiant.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                authController.deconnexion();
-                Intent intent = new Intent(EtudiantHomeActivity.this, LoginActivity.class);
-                intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                startActivity(intent);
-                finish();
-            }
+        btnDeconnexionEtudiant.setOnClickListener(v -> {
+            UiMotion.animatePress(btnDeconnexionEtudiant);
+            authController.deconnexion();
+            Intent intent = new Intent(EtudiantHomeActivity.this, LoginActivity.class);
+            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+            startActivity(intent);
+            finish();
         });
     }
 }

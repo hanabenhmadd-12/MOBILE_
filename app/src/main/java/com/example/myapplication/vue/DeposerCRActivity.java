@@ -73,6 +73,7 @@ public class DeposerCRActivity extends AppCompatActivity {
 
         initPickerLauncher();
         init();
+        UiMotion.animateScreen(findViewById(android.R.id.content));
         chargerProfilEtDocuments();
     }
 
@@ -104,6 +105,7 @@ public class DeposerCRActivity extends AppCompatActivity {
         btnChoisirFichierCR.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+                UiMotion.animatePress(btnChoisirFichierCR);
                 Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
                 intent.addCategory(Intent.CATEGORY_OPENABLE);
                 intent.setType("*/*");
@@ -114,6 +116,7 @@ public class DeposerCRActivity extends AppCompatActivity {
         btnEnvoyerCR.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+                UiMotion.animatePress(btnEnvoyerCR);
                 envoyerCompteRendu();
             }
         });
@@ -136,7 +139,7 @@ public class DeposerCRActivity extends AppCompatActivity {
                     chargerDocumentsFiliere(filiereEtudiant);
                 } else {
                     showLoading(false);
-                    Toast.makeText(DeposerCRActivity.this, "Filière de l'étudiant non spécifiée", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(DeposerCRActivity.this, R.string.err_filiere_etudiant_introuvable, Toast.LENGTH_SHORT).show();
                 }
             }
 
@@ -158,11 +161,12 @@ public class DeposerCRActivity extends AppCompatActivity {
 
                 for (Document d : documents) {
                     documentsList.add(d);
-                    documentsTitles.add(d.getTitre() + " (" + d.getMatiere() + ")");
+                    documentsTitles.add(getString(R.string.label_document_spinner_item,
+                            d.getTitre(), d.getMatiere()));
                 }
 
                 if (documentsTitles.isEmpty()) {
-                    documentsTitles.add("Aucun document disponible");
+                    documentsTitles.add(getString(R.string.empty_documents));
                 }
 
                 ArrayAdapter<String> adapter = new ArrayAdapter<>(DeposerCRActivity.this,
@@ -201,7 +205,7 @@ public class DeposerCRActivity extends AppCompatActivity {
                 if (cut != -1) result = result.substring(cut + 1);
             }
         }
-        return result != null ? result : "CompteRendu.pdf";
+        return result != null ? result : getString(R.string.fallback_compte_rendu_file);
     }
 
     private void envoyerCompteRendu() {
@@ -211,13 +215,13 @@ public class DeposerCRActivity extends AppCompatActivity {
         }
 
         if (documentsList.isEmpty()) {
-            Toast.makeText(this, "Veuillez choisir un document valide", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.err_document_requis, Toast.LENGTH_SHORT).show();
             return;
         }
 
         int pos = spDocumentsEtudiant.getSelectedItemPosition();
         if (pos < 0 || pos >= documentsList.size()) {
-            Toast.makeText(this, "Sélection de document invalide", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.err_document_invalide, Toast.LENGTH_SHORT).show();
             return;
         }
 

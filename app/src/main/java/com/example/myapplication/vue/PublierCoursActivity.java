@@ -62,6 +62,7 @@ public class PublierCoursActivity extends AppCompatActivity {
         recupererIntentData();
         initPickerLauncher();
         init();
+        UiMotion.animateScreen(findViewById(android.R.id.content));
     }
 
     private void recupererIntentData() {
@@ -71,6 +72,9 @@ public class PublierCoursActivity extends AppCompatActivity {
             nomEnseignant = intent.getStringExtra("nom_enseignant");
             matieresEnseignant = intent.getStringArrayListExtra("matieres_enseignant");
             filieresEnseignant = intent.getStringArrayListExtra("filieres_enseignant");
+        }
+        if (idEnseignant == null && com.google.firebase.auth.FirebaseAuth.getInstance().getCurrentUser() != null) {
+            idEnseignant = com.google.firebase.auth.FirebaseAuth.getInstance().getCurrentUser().getUid();
         }
         if (matieresEnseignant == null) matieresEnseignant = new ArrayList<>();
         if (filieresEnseignant == null) filieresEnseignant = new ArrayList<>();
@@ -110,10 +114,14 @@ public class PublierCoursActivity extends AppCompatActivity {
         adapterTypes.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         spTypeDocument.setAdapter(adapterTypes);
 
-        // Matières de l'enseignant (ou liste globale si vide)
+        // Matières de l'enseignant (ou liste globale + matières en base de données si vide)
         if (matieresEnseignant.isEmpty()) {
             String[] matieresGlobales = getResources().getStringArray(R.array.array_matieres);
             for (String m : matieresGlobales) matieresEnseignant.add(m);
+            List<String> customList = com.example.myapplication.data.LocalDatabaseHelper.getInstance(this).getCustomMatieres();
+            for (String cm : customList) {
+                if (!matieresEnseignant.contains(cm)) matieresEnseignant.add(cm);
+            }
         }
         ArrayAdapter<String> adapterMatieres = new ArrayAdapter<>(
                 this, android.R.layout.simple_spinner_item, matieresEnseignant);
@@ -133,6 +141,7 @@ public class PublierCoursActivity extends AppCompatActivity {
         btnChoisirFichier.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+                UiMotion.animatePress(btnChoisirFichier);
                 Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
                 intent.addCategory(Intent.CATEGORY_OPENABLE);
                 intent.setType("*/*");
@@ -143,6 +152,7 @@ public class PublierCoursActivity extends AppCompatActivity {
         btnPublierDocument.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+                UiMotion.animatePress(btnPublierDocument);
                 publierDocument();
             }
         });
@@ -170,7 +180,7 @@ public class PublierCoursActivity extends AppCompatActivity {
                 if (cut != -1) result = result.substring(cut + 1);
             }
         }
-        return result != null ? result : "Fichier.pdf";
+        return result != null ? result : getString(R.string.fallback_document_file);
     }
 
     private void publierDocument() {

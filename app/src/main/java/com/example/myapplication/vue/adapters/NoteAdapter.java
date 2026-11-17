@@ -71,11 +71,10 @@ public class NoteAdapter extends RecyclerView.Adapter<NoteAdapter.NoteViewHolder
 
             SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault());
             String dateStr = sdf.format(new Date(note.getDate()));
-            String infoSub = note.getFiliere() + " • " + dateStr;
-            tvNoteFiliereDate.setText(infoSub);
+            tvNoteFiliereDate.setText(context.getString(R.string.label_filiere_date,
+                    note.getFiliere(), dateStr));
 
-            String valeurStr = String.format(Locale.getDefault(), "%.2f / 20", note.getValeur());
-            tvNoteValeur.setText(valeurStr);
+            tvNoteValeur.setText(context.getString(R.string.label_note_valeur, note.getValeur()));
 
             // Calcul de la mention et de la couleur
             double v = note.getValeur();

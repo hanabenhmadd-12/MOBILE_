@@ -4,6 +4,8 @@ import androidx.annotation.NonNull;
 
 import com.example.myapplication.model.Etudiant;
 import com.example.myapplication.model.Note;
+import com.example.myapplication.data.LocalDatabaseHelper;
+import com.google.firebase.FirebaseApp;
 import com.google.android.gms.tasks.OnCompleteListener;
 import com.google.android.gms.tasks.Task;
 import com.google.firebase.firestore.FirebaseFirestore;
@@ -19,6 +21,7 @@ import java.util.List;
 public class NoteController {
 
     private final FirebaseFirestore mDatabase;
+    private final LocalDatabaseHelper localDatabase;
 
     public interface NoteSaveCallback {
         void onSuccess();
@@ -37,6 +40,7 @@ public class NoteController {
 
     public NoteController() {
         this.mDatabase = FirebaseFirestore.getInstance();
+        this.localDatabase = LocalDatabaseHelper.getInstance(FirebaseApp.getInstance().getApplicationContext());
     }
 
     /**
@@ -92,6 +96,7 @@ public class NoteController {
                                         @Override
                                         public void onComplete(@NonNull Task<Void> taskSave) {
                                             if (taskSave.isSuccessful()) {
+                                                localDatabase.saveNote(note);
                                                 callback.onSuccess();
                                             } else {
                                                 String err = taskSave.getException() != null ? taskSave.getException().getMessage() : "Erreur enregistrement";
@@ -121,12 +126,13 @@ public class NoteController {
                             List<Note> list = new ArrayList<>();
                             for (QueryDocumentSnapshot doc : task.getResult()) {
                                 Note note = doc.toObject(Note.class);
+                                localDatabase.saveNote(note);
                                 list.add(note);
                             }
                             callback.onSuccess(list);
                         } else {
-                            String err = task.getException() != null ? task.getException().getMessage() : "Erreur chargement notes";
-                            callback.onFailure(err);
+                            List<Note> cached = localDatabase.getNotes("etudiant_id=?", new String[]{idEtudiant});
+                            if (!cached.isEmpty()) callback.onSuccess(cached); else callback.onFailure(task.getException() != null ? task.getException().getMessage() : "Erreur chargement notes");
                         }
                     }
                 });
@@ -147,12 +153,13 @@ public class NoteController {
                             List<Note> list = new ArrayList<>();
                             for (QueryDocumentSnapshot doc : task.getResult()) {
                                 Note note = doc.toObject(Note.class);
+                                localDatabase.saveNote(note);
                                 list.add(note);
                             }
                             callback.onSuccess(list);
                         } else {
-                            String err = task.getException() != null ? task.getException().getMessage() : "Erreur pré-chargement notes";
-                            callback.onFailure(err);
+                            List<Note> cached = localDatabase.getNotes("matiere=? AND filiere=?", new String[]{matiere, filiere});
+                            if (!cached.isEmpty()) callback.onSuccess(cached); else callback.onFailure(task.getException() != null ? task.getException().getMessage() : "Erreur pré-chargement notes");
                         }
                     }
                 });

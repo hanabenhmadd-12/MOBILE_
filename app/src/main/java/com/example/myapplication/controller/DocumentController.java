@@ -5,6 +5,8 @@ import android.net.Uri;
 import androidx.annotation.NonNull;
 
 import com.example.myapplication.model.Document;
+import com.example.myapplication.data.LocalDatabaseHelper;
+import com.google.firebase.FirebaseApp;
 import com.google.android.gms.tasks.OnCompleteListener;
 import com.google.android.gms.tasks.OnFailureListener;
 import com.google.android.gms.tasks.OnSuccessListener;
@@ -28,6 +30,7 @@ public class DocumentController {
 
     private final FirebaseFirestore mDatabase;
     private final FirebaseStorage mStorage;
+    private final LocalDatabaseHelper localDatabase;
 
     public interface DocumentUploadCallback {
         void onSuccess(Document document);
@@ -42,6 +45,7 @@ public class DocumentController {
     public DocumentController() {
         this.mDatabase = FirebaseFirestore.getInstance();
         this.mStorage = FirebaseStorage.getInstance();
+        this.localDatabase = LocalDatabaseHelper.getInstance(FirebaseApp.getInstance().getApplicationContext());
     }
 
     /**
@@ -68,6 +72,7 @@ public class DocumentController {
                                     @Override
                                     public void onComplete(@NonNull Task<Void> task) {
                                         if (task.isSuccessful()) {
+                                            localDatabase.saveDocument(doc);
                                             callback.onSuccess(doc);
                                         } else {
                                             String error = task.getException() != null ? task.getException().getMessage() : "Erreur Firestore";
@@ -105,6 +110,7 @@ public class DocumentController {
                             List<Document> list = new ArrayList<>();
                             for (QueryDocumentSnapshot docSnap : task.getResult()) {
                                 Document doc = docSnap.toObject(Document.class);
+                                localDatabase.saveDocument(doc);
                                 list.add(doc);
                             }
                             // Trier par date décroissante
@@ -116,8 +122,8 @@ public class DocumentController {
                             });
                             callback.onSuccess(list);
                         } else {
-                            String err = task.getException() != null ? task.getException().getMessage() : "Erreur Firestore";
-                            callback.onFailure(err);
+                            List<Document> cached = localDatabase.getDocuments("filiere", filiere);
+                            if (!cached.isEmpty()) callback.onSuccess(cached); else callback.onFailure(task.getException() != null ? task.getException().getMessage() : "Erreur Firestore");
                         }
                     }
                 });
@@ -137,6 +143,7 @@ public class DocumentController {
                             List<Document> list = new ArrayList<>();
                             for (QueryDocumentSnapshot docSnap : task.getResult()) {
                                 Document doc = docSnap.toObject(Document.class);
+                                localDatabase.saveDocument(doc);
                                 list.add(doc);
                             }
                             Collections.sort(list, new Comparator<Document>() {
@@ -147,8 +154,8 @@ public class DocumentController {
                             });
                             callback.onSuccess(list);
                         } else {
-                            String err = task.getException() != null ? task.getException().getMessage() : "Erreur Firestore";
-                            callback.onFailure(err);
+                            List<Document> cached = localDatabase.getDocuments("enseignant_id", idEnseignant);
+                            if (!cached.isEmpty()) callback.onSuccess(cached); else callback.onFailure(task.getException() != null ? task.getException().getMessage() : "Erreur Firestore");
                         }
                     }
                 });

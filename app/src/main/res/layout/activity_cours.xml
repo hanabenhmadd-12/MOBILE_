@@ -6,23 +6,24 @@
     android:orientation="vertical"
     android:background="@color/background">
 
+    <!-- En-tête 3D Flottant -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="16dp"
-        android:background="@color/surface"
-        android:elevation="2dp">
+        android:padding="20dp"
+        android:background="@drawable/bg_header_3d"
+        android:elevation="8dp">
 
         <TextView
             android:id="@+id/tvTitleCours"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/title_cours_tps"
-            android:textSize="22sp"
+            android:textSize="24sp"
             android:textStyle="bold"
             android:textColor="@color/primary"
-            android:layout_marginBottom="12dp" />
+            android:layout_marginBottom="14dp" />
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -33,7 +34,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Filtrer :"
+                android:text="@string/label_filtrer"
                 android:textSize="14sp"
                 android:textStyle="bold"
                 android:textColor="@color/text_primary"
@@ -42,10 +43,12 @@
             <Spinner
                 android:id="@+id/spFiltreType"
                 android:layout_width="0dp"
-                android:layout_height="44dp"
+                android:layout_height="46dp"
                 android:layout_weight="1"
+                android:paddingHorizontal="12dp"
                 android:spinnerMode="dropdown"
-                android:background="@android:drawable/btn_dropdown" />
+                android:popupBackground="@color/surface"
+                android:background="@drawable/bg_filter_spinner" />
         </LinearLayout>
     </LinearLayout>
 
@@ -75,7 +78,7 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:clipToPadding="false"
-            android:paddingTop="8dp"
-            android:paddingBottom="16dp" />
+            android:paddingTop="12dp"
+            android:paddingBottom="20dp" />
     </FrameLayout>
 </LinearLayout>

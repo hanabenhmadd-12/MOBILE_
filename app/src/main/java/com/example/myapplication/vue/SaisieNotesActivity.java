@@ -57,6 +57,7 @@ public class SaisieNotesActivity extends AppCompatActivity {
 
         recupererIntentData();
         init();
+        UiMotion.animateScreen(findViewById(android.R.id.content));
     }
 
     private void recupererIntentData() {
@@ -65,6 +66,9 @@ public class SaisieNotesActivity extends AppCompatActivity {
             idEnseignant = intent.getStringExtra("id_enseignant");
             filieresEnseignant = intent.getStringArrayListExtra("filieres_enseignant");
             matieresEnseignant = intent.getStringArrayListExtra("matieres_enseignant");
+        }
+        if (idEnseignant == null && com.google.firebase.auth.FirebaseAuth.getInstance().getCurrentUser() != null) {
+            idEnseignant = com.google.firebase.auth.FirebaseAuth.getInstance().getCurrentUser().getUid();
         }
         if (filieresEnseignant == null) filieresEnseignant = new ArrayList<>();
         if (matieresEnseignant == null) matieresEnseignant = new ArrayList<>();
@@ -92,6 +96,10 @@ public class SaisieNotesActivity extends AppCompatActivity {
         if (matieresEnseignant.isEmpty()) {
             String[] matieresGlobales = getResources().getStringArray(R.array.array_matieres);
             for (String m : matieresGlobales) matieresEnseignant.add(m);
+            List<String> customList = com.example.myapplication.data.LocalDatabaseHelper.getInstance(this).getCustomMatieres();
+            for (String cm : customList) {
+                if (!matieresEnseignant.contains(cm)) matieresEnseignant.add(cm);
+            }
         }
         ArrayAdapter<String> adapterMatieres = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, matieresEnseignant);
         adapterMatieres.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
@@ -100,6 +108,7 @@ public class SaisieNotesActivity extends AppCompatActivity {
         btnChargerEtudiants.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+                UiMotion.animatePress(btnChargerEtudiants);
                 chargerListeEtudiantsEtNotes();
             }
         });

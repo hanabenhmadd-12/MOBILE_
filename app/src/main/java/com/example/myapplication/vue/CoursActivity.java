@@ -53,6 +53,7 @@ public class CoursActivity extends AppCompatActivity {
 
         recupererIntentData();
         init();
+        UiMotion.animateScreen(findViewById(android.R.id.content));
         chargerDocuments();
     }
 
@@ -79,7 +80,7 @@ public class CoursActivity extends AppCompatActivity {
                     Intent browserIntent = new Intent(Intent.ACTION_VIEW, Uri.parse(document.getUrl()));
                     startActivity(browserIntent);
                 } else {
-                    Toast.makeText(CoursActivity.this, "URL du fichier introuvable", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(CoursActivity.this, R.string.err_document_url_introuvable, Toast.LENGTH_SHORT).show();
                 }
             }
         });

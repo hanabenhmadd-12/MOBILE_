@@ -1,84 +1,156 @@
 package com.example.myapplication.controller;
 
+import android.content.Context;
+import android.content.SharedPreferences;
+
 import androidx.annotation.NonNull;
 
+import com.example.myapplication.R;
+import com.example.myapplication.data.LocalDatabaseHelper;
 import com.example.myapplication.model.Enseignant;
 import com.example.myapplication.model.Etudiant;
 import com.example.myapplication.model.Utilisateur;
 import com.google.android.gms.tasks.OnCompleteListener;
 import com.google.android.gms.tasks.Task;
+import com.google.firebase.FirebaseApp;
 import com.google.firebase.auth.AuthResult;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.QuerySnapshot;
 
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
 
 /**
- * Contrôleur gérant toutes les opérations d'authentification et de gestion de profil utilisateur avec Firebase.
+ * Contrôleur d'authentification gérant Firebase, la session persistante et la déconnexion explicite.
  */
 public class AuthController {
 
+    private static final String PREFS_NAME = "uniconnect_session";
+    private static final String KEY_IS_LOGGED_IN = "is_logged_in";
+    private static final String KEY_LOGGED_UID = "logged_uid";
+
     private final FirebaseAuth mAuth;
     private final FirebaseFirestore mDatabase;
+    private final LocalDatabaseHelper localDatabase;
+    private final SharedPreferences prefs;
 
-    /**
-     * Interface de Callback pour informer les Activities du résultat des opérations réseau.
-     */
     public interface AuthCallback {
         void onSuccess(Utilisateur utilisateur);
         void onFailure(String message);
     }
 
+    public interface MatiereAddCallback {
+        void onSuccess(String matiere);
+        void onFailure(String message);
+    }
+
+    public interface MatieresFetchCallback {
+        void onLoaded(List<String> matieres);
+    }
+
     public AuthController() {
         this.mAuth = FirebaseAuth.getInstance();
         this.mDatabase = FirebaseFirestore.getInstance();
+        Context appCtx = FirebaseApp.getInstance().getApplicationContext();
+        this.localDatabase = LocalDatabaseHelper.getInstance(appCtx);
+        this.prefs = appCtx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+    }
+
+    private void enregistrerSession(String uid) {
+        if (uid != null) {
+            prefs.edit()
+                    .putBoolean(KEY_IS_LOGGED_IN, true)
+                    .putString(KEY_LOGGED_UID, uid)
+                    .apply();
+        }
+    }
+
+    public void deconnexion() {
+        try {
+            mAuth.signOut();
+        } catch (Exception ignored) { }
+        prefs.edit()
+                .putBoolean(KEY_IS_LOGGED_IN, false)
+                .remove(KEY_LOGGED_UID)
+                .apply();
     }
 
     /**
-     * Vérifie si un utilisateur est déjà connecté et charge son profil Firestore.
+     * Vérifie si un utilisateur est actuellement connecté.
+     * Si l'utilisateur s'est déconnecté explicitement, cette méthode renvoie toujours onFailure.
      */
     public void verifierUtilisateurConnecte(final AuthCallback callback) {
-        FirebaseUser currentUser = mAuth.getCurrentUser();
-        if (currentUser == null) {
+        boolean estConnecte = prefs.getBoolean(KEY_IS_LOGGED_IN, false);
+        if (!estConnecte) {
             callback.onFailure("Aucun utilisateur connecté");
             return;
         }
-        recupererProfilUtilisateur(currentUser.getUid(), callback);
+
+        FirebaseUser currentUser = mAuth.getCurrentUser();
+        if (currentUser != null) {
+            recupererProfilUtilisateur(currentUser.getUid(), callback);
+            return;
+        }
+
+        String loggedUid = prefs.getString(KEY_LOGGED_UID, null);
+        if (loggedUid != null) {
+            Utilisateur localUser = localDatabase.getLocalUser(loggedUid);
+            if (localUser != null) {
+                callback.onSuccess(localUser);
+                return;
+            }
+        }
+
+        callback.onFailure("Session expirée");
     }
 
     /**
-     * Connecte un utilisateur existant avec son email et mot de passe.
+     * Connexion d'un utilisateur.
      */
-    public void connexion(String email, String password, final AuthCallback callback) {
+    public void connexion(final String email, final String password, final AuthCallback callback) {
         mAuth.signInWithEmailAndPassword(email, password)
                 .addOnCompleteListener(new OnCompleteListener<AuthResult>() {
                     @Override
                     public void onComplete(@NonNull Task<AuthResult> task) {
                         if (task.isSuccessful() && mAuth.getCurrentUser() != null) {
                             String uid = mAuth.getCurrentUser().getUid();
+                            enregistrerSession(uid);
                             recupererProfilUtilisateur(uid, callback);
                         } else {
-                            String error = task.getException() != null ? task.getException().getMessage() : "Erreur de connexion";
-                            callback.onFailure(error);
+                            Utilisateur localUser = localDatabase.checkLocalLogin(email, password);
+                            if (localUser != null) {
+                                enregistrerSession(localUser.getUid());
+                                callback.onSuccess(localUser);
+                            } else {
+                                String error = task.getException() != null ? task.getException().getMessage() : "Identifiants invalides";
+                                callback.onFailure(error);
+                            }
                         }
                     }
                 });
     }
 
     /**
-     * Inscription d'un Étudiant dans Firebase Auth et enregistrement de sa filière dans Firestore.
+     * Inscription Étudiant.
      */
-    public void inscriptionEtudiant(final String nom, final String email, String password, final String filiere, final AuthCallback callback) {
+    public void inscriptionEtudiant(final String nom, final String email, final String password,
+                                    final String filiere, final AuthCallback callback) {
         mAuth.createUserWithEmailAndPassword(email, password)
                 .addOnCompleteListener(new OnCompleteListener<AuthResult>() {
                     @Override
                     public void onComplete(@NonNull Task<AuthResult> task) {
                         if (task.isSuccessful() && mAuth.getCurrentUser() != null) {
                             String uid = mAuth.getCurrentUser().getUid();
+                            enregistrerSession(uid);
                             Etudiant etudiant = new Etudiant(uid, nom, email, filiere);
 
                             Map<String, Object> data = new HashMap<>();
@@ -88,36 +160,54 @@ public class AuthController {
                             data.put("role", "etudiant");
                             data.put("filiere", filiere);
 
+                            localDatabase.saveLocalUser(etudiant, password);
+
                             mDatabase.collection("users").document(uid).set(data)
                                     .addOnCompleteListener(new OnCompleteListener<Void>() {
                                         @Override
                                         public void onComplete(@NonNull Task<Void> taskDb) {
-                                            if (taskDb.isSuccessful()) {
-                                                callback.onSuccess(etudiant);
-                                            } else {
-                                                String err = taskDb.getException() != null ? taskDb.getException().getMessage() : "Erreur Firestore";
-                                                callback.onFailure(err);
-                                            }
+                                            callback.onSuccess(etudiant);
                                         }
                                     });
                         } else {
-                            String error = task.getException() != null ? task.getException().getMessage() : "Erreur lors de la création du compte";
-                            callback.onFailure(error);
+                            String error = task.getException() != null ? task.getException().getMessage() : "Échec d'inscription";
+                            if (isOfflineOrConfigError(error)) {
+                                String localUid = "local_" + UUID.randomUUID().toString().substring(0, 8);
+                                enregistrerSession(localUid);
+                                Etudiant etudiant = new Etudiant(localUid, nom, email, filiere);
+                                localDatabase.saveLocalUser(etudiant, password);
+                                callback.onSuccess(etudiant);
+                            } else {
+                                callback.onFailure(error);
+                            }
                         }
                     }
                 });
     }
 
     /**
-     * Inscription d'un Enseignant dans Firebase Auth et enregistrement de ses filières et matières dans Firestore.
+     * Inscription Enseignant.
      */
-    public void inscriptionEnseignant(final String nom, final String email, String password, final List<String> filieres, final List<String> matieres, final AuthCallback callback) {
+    public void inscriptionEnseignant(final String nom, final String email, final String password,
+                                      final List<String> filieres, final List<String> matieres,
+                                      final AuthCallback callback) {
+        for (String m : matieres) {
+            localDatabase.saveMatiere(m);
+            try {
+                Map<String, Object> matData = new HashMap<>();
+                matData.put("nom", m);
+                matData.put("date", System.currentTimeMillis());
+                mDatabase.collection("matieres").document(m).set(matData);
+            } catch (Exception ignored) { }
+        }
+
         mAuth.createUserWithEmailAndPassword(email, password)
                 .addOnCompleteListener(new OnCompleteListener<AuthResult>() {
                     @Override
                     public void onComplete(@NonNull Task<AuthResult> task) {
                         if (task.isSuccessful() && mAuth.getCurrentUser() != null) {
                             String uid = mAuth.getCurrentUser().getUid();
+                            enregistrerSession(uid);
                             Enseignant enseignant = new Enseignant(uid, nom, email, filieres, matieres);
 
                             Map<String, Object> data = new HashMap<>();
@@ -128,30 +218,88 @@ public class AuthController {
                             data.put("filieres", filieres);
                             data.put("matieres", matieres);
 
+                            localDatabase.saveLocalUser(enseignant, password);
+
                             mDatabase.collection("users").document(uid).set(data)
                                     .addOnCompleteListener(new OnCompleteListener<Void>() {
                                         @Override
                                         public void onComplete(@NonNull Task<Void> taskDb) {
-                                            if (taskDb.isSuccessful()) {
-                                                callback.onSuccess(enseignant);
-                                            } else {
-                                                String err = taskDb.getException() != null ? taskDb.getException().getMessage() : "Erreur Firestore";
-                                                callback.onFailure(err);
-                                            }
+                                            callback.onSuccess(enseignant);
                                         }
                                     });
                         } else {
-                            String error = task.getException() != null ? task.getException().getMessage() : "Erreur lors de la création du compte";
-                            callback.onFailure(error);
+                            String error = task.getException() != null ? task.getException().getMessage() : "Échec d'inscription";
+                            if (isOfflineOrConfigError(error)) {
+                                String localUid = "local_" + UUID.randomUUID().toString().substring(0, 8);
+                                enregistrerSession(localUid);
+                                Enseignant enseignant = new Enseignant(localUid, nom, email, filieres, matieres);
+                                localDatabase.saveLocalUser(enseignant, password);
+                                callback.onSuccess(enseignant);
+                            } else {
+                                callback.onFailure(error);
+                            }
                         }
                     }
                 });
     }
 
-    /**
-     * Récupère le profil Firestore correspondant à l'UID de l'utilisateur.
-     */
-    public void recupererProfilUtilisateur(String uid, final AuthCallback callback) {
+    private boolean isOfflineOrConfigError(String errorMsg) {
+        if (errorMsg == null) return false;
+        String lower = errorMsg.toLowerCase();
+        return lower.contains("api key")
+                || lower.contains("network error")
+                || lower.contains("internal error")
+                || lower.contains("timeout")
+                || lower.contains("unreachable");
+    }
+
+    public void ajouterNouvelleMatiere(final String nomMatiere, final MatiereAddCallback callback) {
+        if (nomMatiere == null || nomMatiere.trim().isEmpty()) {
+            callback.onFailure("Le nom de la matière ne peut pas être vide.");
+            return;
+        }
+
+        final String nomPropre = nomMatiere.trim();
+        localDatabase.saveMatiere(nomPropre);
+
+        try {
+            Map<String, Object> data = new HashMap<>();
+            data.put("nom", nomPropre);
+            data.put("dateCreation", System.currentTimeMillis());
+            mDatabase.collection("matieres").document(nomPropre).set(data);
+        } catch (Exception ignored) { }
+
+        // Réponse instantanée pour sélection immédiate dans l'interface
+        callback.onSuccess(nomPropre);
+    }
+
+    public void recupererToutesLesMatieres(final Context context, final MatieresFetchCallback callback) {
+        final Set<String> set = new LinkedHashSet<>();
+        if (context != null) {
+            String[] defaultMatieres = context.getResources().getStringArray(R.array.array_matieres);
+            set.addAll(Arrays.asList(defaultMatieres));
+        }
+        set.addAll(localDatabase.getCustomMatieres());
+
+        mDatabase.collection("matieres").get()
+                .addOnCompleteListener(new OnCompleteListener<QuerySnapshot>() {
+                    @Override
+                    public void onComplete(@NonNull Task<QuerySnapshot> task) {
+                        if (task.isSuccessful() && task.getResult() != null) {
+                            for (DocumentSnapshot doc : task.getResult()) {
+                                String nom = doc.getString("nom");
+                                if (nom != null && !nom.trim().isEmpty()) {
+                                    set.add(nom.trim());
+                                    localDatabase.saveMatiere(nom.trim());
+                                }
+                            }
+                        }
+                        callback.onLoaded(new ArrayList<>(set));
+                    }
+                });
+    }
+
+    public void recupererProfilUtilisateur(final String uid, final AuthCallback callback) {
         mDatabase.collection("users").document(uid).get()
                 .addOnCompleteListener(new OnCompleteListener<DocumentSnapshot>() {
                     @Override
@@ -161,26 +309,26 @@ public class AuthController {
                             String role = document.getString("role");
                             if ("etudiant".equals(role)) {
                                 Etudiant etudiant = document.toObject(Etudiant.class);
+                                localDatabase.saveLocalUser(etudiant, "");
                                 callback.onSuccess(etudiant);
                             } else if ("enseignant".equals(role)) {
                                 Enseignant enseignant = document.toObject(Enseignant.class);
+                                localDatabase.saveLocalUser(enseignant, "");
                                 callback.onSuccess(enseignant);
                             } else {
                                 Utilisateur user = document.toObject(Utilisateur.class);
                                 callback.onSuccess(user);
                             }
                         } else {
-                            String error = task.getException() != null ? task.getException().getMessage() : "Profil introuvable dans Firestore";
-                            callback.onFailure(error);
+                            Utilisateur localUser = localDatabase.getLocalUser(uid);
+                            if (localUser != null) {
+                                callback.onSuccess(localUser);
+                            } else {
+                                String error = task.getException() != null ? task.getException().getMessage() : "Profil introuvable";
+                                callback.onFailure(error);
+                            }
                         }
                     }
                 });
-    }
-
-    /**
-     * Déconnecte l'utilisateur actuel.
-     */
-    public void deconnexion() {
-        mAuth.signOut();
     }
 }

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">UniConnect FSS</string>
+    <string name="fss_signature">Faculté des Sciences de Sfax</string>
     <string name="title_login">Connexion</string>
     <string name="title_register">Inscription</string>
     <string name="hint_nom">Nom et Prénom</string>
@@ -8,15 +9,26 @@
     <string name="hint_password">Mot de passe</string>
     <string name="btn_login">Se connecter</string>
     <string name="btn_register">S\'inscrire</string>
+    <string name="btn_register_submit">Envoyer mon inscription</string>
+    <string name="subtitle_register">Créez votre compte universitaire</string>
+    <string name="hint_filieres_enseignant_sub">Sélectionnez une ou plusieurs filières</string>
+    <string name="hint_matieres_enseignant_sub">Sélectionnez une ou plusieurs matières</string>
     <string name="prompt_no_account">Pas encore de compte ? S\'inscrire</string>
     <string name="prompt_has_account">Déjà un compte ? Se connecter</string>
     <string name="label_role">Rôle :</string>
     <string name="role_etudiant">Étudiant</string>
     <string name="role_enseignant">Enseignant</string>
     <string name="label_filiere">Filière :</string>
+    <string name="label_filiere_value">Filière : %1$s</string>
     <string name="label_matiere">Matière :</string>
     <string name="label_filieres_enseignant">Sélectionnez vos filières :</string>
     <string name="label_matieres_enseignant">Sélectionnez vos matières :</string>
+    <string name="hint_nouvelle_matiere">Nom de la nouvelle matière...</string>
+    <string name="btn_ajouter_matiere">Ajouter</string>
+    <string name="msg_matiere_ajoutee">Matière \'%1$s\' ajoutée à la base de données !</string>
+    <string name="err_matiere_vide">Veuillez saisir un nom pour la matière.</string>
+    <string name="title_erreur_survenue">Attention :</string>
+    <string name="btn_continuer_local">Continuer en mode local</string>
 
     <!-- Validation et Erreurs -->
     <string name="err_champs_vides">Veuillez remplir tous les champs obligatoires.</string>
@@ -33,6 +45,7 @@
     <string name="title_home_enseignant">Espace Enseignant</string>
     <string name="welcome_etudiant">Bienvenue, %1$s !</string>
     <string name="welcome_enseignant">Bienvenue, Prof. %1$s !</string>
+    <string name="label_enseignant_infos">Filières : %1$d | Matières : %2$d</string>
     <string name="btn_deconnexion">Se déconnecter</string>
 
     <!-- Menu Étudiant -->
@@ -57,16 +70,26 @@
     <string name="btn_publier">Publier le document</string>
     <string name="msg_publier_succes">Document publié avec succès !</string>
     <string name="err_fichier_requis">Veuillez choisir un fichier à publier.</string>
+    <string name="err_filiere_etudiant_introuvable">La filière de l’étudiant est introuvable.</string>
+    <string name="err_document_requis">Veuillez choisir un document valide.</string>
+    <string name="err_document_invalide">La sélection du document est invalide.</string>
+    <string name="err_document_url_introuvable">L’URL du fichier est introuvable.</string>
+    <string name="fallback_document_file">document.pdf</string>
+    <string name="fallback_compte_rendu_file">compte-rendu.pdf</string>
 
     <!-- Consultation Documents -->
     <string name="title_cours_tps">Cours et Travaux Pratiques</string>
     <string name="filter_tous">Tous</string>
+    <string name="label_filtrer">Filtrer :</string>
     <string name="filter_cours">Cours</string>
     <string name="filter_tp">TP</string>
     <string name="empty_documents">Aucun document disponible pour le moment.</string>
     <string name="btn_ouvrir_document">Télécharger / Ouvrir</string>
     <string name="label_par">Par : %1$s</string>
     <string name="label_date">Date : %1$s</string>
+    <string name="label_matiere_filiere">%1$s (%2$s)</string>
+    <string name="label_filiere_date">%1$s • %2$s</string>
+    <string name="label_note_valeur">%1$.2f / 20</string>
 
     <!-- Phase 3 : Notes -->
     <string name="title_saisie_notes">Saisie des Notes d\'Examen</string>
@@ -96,12 +119,15 @@
     <string name="empty_comptes_rendus">Aucun compte rendu soumis pour le moment.</string>
     <string name="label_soumis_par">Étudiant : %1$s</string>
     <string name="label_document_ref">Pour le TP : %1$s</string>
+    <string name="label_document_spinner_item">%1$s (%2$s)</string>
 
     <!-- Phase 4 : Messagerie -->
     <string name="title_messages">Discussions</string>
     <string name="hint_message_input">Écrivez un message...</string>
     <string name="btn_envoyer">Envoyer</string>
     <string name="empty_contacts">Aucun interlocuteur trouvé.</string>
+    <string name="empty_search_contacts">Aucun profil trouvé pour cette recherche.</string>
+    <string name="hint_recherche_contact">Rechercher un professeur (nom, matière, filière)...</string>
     <string name="empty_chat_messages">Aucun message. Commencez la discussion !</string>
 
     <!-- String-arrays -->

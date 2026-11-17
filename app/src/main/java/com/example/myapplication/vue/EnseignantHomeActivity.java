@@ -17,7 +17,7 @@ import com.example.myapplication.model.Utilisateur;
 import java.util.ArrayList;
 
 /**
- * Activité d'accueil principale pour les Enseignants.
+ * Activité d'accueil principale pour les Enseignants avec dashboard animé et gestion dynamique des filières/matières.
  */
 public class EnseignantHomeActivity extends AppCompatActivity {
 
@@ -47,16 +47,43 @@ public class EnseignantHomeActivity extends AppCompatActivity {
         filieresEnseignant = new ArrayList<>();
         matieresEnseignant = new ArrayList<>();
 
-        recupererInfosUtilisateurConnecte();
         init();
+        UiMotion.animateScreen(findViewById(android.R.id.content));
+        UiMotion.animateViewsCascade(btnPublierCours, btnMesDocuments, btnSaisirNotes, btnConsulterCR, btnMessagesEnseignant, btnDeconnexionEnseignant);
+
+        recupererDonneesIntent();
+        recupererInfosUtilisateurConnecte();
+    }
+
+    private void recupererDonneesIntent() {
+        Intent intent = getIntent();
+        if (intent != null) {
+            if (intent.hasExtra("user_nom")) {
+                nomEnseignant = intent.getStringExtra("user_nom");
+                tvNomEnseignant.setText(getString(R.string.welcome_enseignant, nomEnseignant));
+            }
+            if (intent.hasExtra("filieres_enseignant")) {
+                ArrayList<String> fList = intent.getStringArrayListExtra("filieres_enseignant");
+                if (fList != null) {
+                    filieresEnseignant.clear();
+                    filieresEnseignant.addAll(fList);
+                }
+            }
+            if (intent.hasExtra("matieres_enseignant")) {
+                ArrayList<String> mList = intent.getStringArrayListExtra("matieres_enseignant");
+                if (mList != null) {
+                    matieresEnseignant.clear();
+                    matieresEnseignant.addAll(mList);
+                }
+            }
+            if (!filieresEnseignant.isEmpty() || !matieresEnseignant.isEmpty()) {
+                tvInfosEnseignant.setText(getString(R.string.label_enseignant_infos,
+                        filieresEnseignant.size(), matieresEnseignant.size()));
+            }
+        }
     }
 
     private void recupererInfosUtilisateurConnecte() {
-        Intent intent = getIntent();
-        if (intent != null && intent.hasExtra("user_nom")) {
-            nomEnseignant = intent.getStringExtra("user_nom");
-        }
-
         authController.verifierUtilisateurConnecte(new AuthController.AuthCallback() {
             @Override
             public void onSuccess(Utilisateur utilisateur) {
@@ -75,8 +102,8 @@ public class EnseignantHomeActivity extends AppCompatActivity {
                             matieresEnseignant.clear();
                             matieresEnseignant.addAll(e.getMatieres());
                         }
-                        String infos = "Filières: " + filieresEnseignant.size() + " | Matières: " + matieresEnseignant.size();
-                        tvInfosEnseignant.setText(infos);
+                        tvInfosEnseignant.setText(getString(R.string.label_enseignant_infos,
+                                filieresEnseignant.size(), matieresEnseignant.size()));
                     }
                 }
             }
@@ -104,67 +131,57 @@ public class EnseignantHomeActivity extends AppCompatActivity {
         }
 
         // Publier un Cours/TP
-        btnPublierCours.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent intent = new Intent(EnseignantHomeActivity.this, PublierCoursActivity.class);
-                intent.putExtra("id_enseignant", idEnseignant);
-                intent.putExtra("nom_enseignant", nomEnseignant);
-                intent.putStringArrayListExtra("filieres_enseignant", filieresEnseignant);
-                intent.putStringArrayListExtra("matieres_enseignant", matieresEnseignant);
-                startActivity(intent);
-            }
+        btnPublierCours.setOnClickListener(v -> {
+            UiMotion.animatePress(btnPublierCours);
+            Intent intent = new Intent(EnseignantHomeActivity.this, PublierCoursActivity.class);
+            intent.putExtra("id_enseignant", idEnseignant);
+            intent.putExtra("nom_enseignant", nomEnseignant);
+            intent.putStringArrayListExtra("filieres_enseignant", filieresEnseignant);
+            intent.putStringArrayListExtra("matieres_enseignant", matieresEnseignant);
+            startActivity(intent);
         });
 
         // Consulter mes documents
-        btnMesDocuments.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent intent = new Intent(EnseignantHomeActivity.this, CoursActivity.class);
-                intent.putExtra("user_role", "enseignant");
-                intent.putExtra("id_enseignant", idEnseignant);
-                startActivity(intent);
-            }
+        btnMesDocuments.setOnClickListener(v -> {
+            UiMotion.animatePress(btnMesDocuments);
+            Intent intent = new Intent(EnseignantHomeActivity.this, CoursActivity.class);
+            intent.putExtra("user_role", "enseignant");
+            intent.putExtra("id_enseignant", idEnseignant);
+            startActivity(intent);
         });
 
         // Saisir Notes
-        btnSaisirNotes.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent intent = new Intent(EnseignantHomeActivity.this, SaisieNotesActivity.class);
-                intent.putExtra("id_enseignant", idEnseignant);
-                intent.putStringArrayListExtra("filieres_enseignant", filieresEnseignant);
-                intent.putStringArrayListExtra("matieres_enseignant", matieresEnseignant);
-                startActivity(intent);
-            }
+        btnSaisirNotes.setOnClickListener(v -> {
+            UiMotion.animatePress(btnSaisirNotes);
+            Intent intent = new Intent(EnseignantHomeActivity.this, SaisieNotesActivity.class);
+            intent.putExtra("id_enseignant", idEnseignant);
+            intent.putStringArrayListExtra("filieres_enseignant", filieresEnseignant);
+            intent.putStringArrayListExtra("matieres_enseignant", matieresEnseignant);
+            startActivity(intent);
         });
 
-        // Consulter Comptes Rendus (Phase 4)
-        btnConsulterCR.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Toast.makeText(EnseignantHomeActivity.this, "Consultation des comptes rendus bientôt disponible (Phase 4)", Toast.LENGTH_SHORT).show();
-            }
+        // Consulter Comptes Rendus
+        btnConsulterCR.setOnClickListener(v -> {
+            UiMotion.animatePress(btnConsulterCR);
+            Intent intent = new Intent(EnseignantHomeActivity.this, ConsulterCRActivity.class);
+            startActivity(intent);
         });
 
-        // Messagerie (Phase 4)
-        btnMessagesEnseignant.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Toast.makeText(EnseignantHomeActivity.this, "Messagerie bientôt disponible (Phase 4)", Toast.LENGTH_SHORT).show();
-            }
+        // Messagerie
+        btnMessagesEnseignant.setOnClickListener(v -> {
+            UiMotion.animatePress(btnMessagesEnseignant);
+            Intent intent = new Intent(EnseignantHomeActivity.this, MessagesActivity.class);
+            startActivity(intent);
         });
 
         // Déconnexion
-        btnDeconnexionEnseignant.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                authController.deconnexion();
-                Intent intent = new Intent(EnseignantHomeActivity.this, LoginActivity.class);
-                intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                startActivity(intent);
-                finish();
-            }
+        btnDeconnexionEnseignant.setOnClickListener(v -> {
+            UiMotion.animatePress(btnDeconnexionEnseignant);
+            authController.deconnexion();
+            Intent intent = new Intent(EnseignantHomeActivity.this, LoginActivity.class);
+            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+            startActivity(intent);
+            finish();
         });
     }
 }

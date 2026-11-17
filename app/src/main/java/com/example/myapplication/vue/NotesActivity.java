@@ -50,6 +50,7 @@ public class NotesActivity extends AppCompatActivity {
 
         recupererIntentData();
         init();
+        UiMotion.animateScreen(findViewById(android.R.id.content));
         chargerNotes();
     }
 

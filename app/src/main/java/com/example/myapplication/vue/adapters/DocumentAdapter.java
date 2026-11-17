@@ -76,8 +76,8 @@ public class DocumentAdapter extends RecyclerView.Adapter<DocumentAdapter.Docume
             tvDocumentTitre.setText(doc.getTitre());
             tvDocumentType.setText(doc.getType());
 
-            String infoMatiereFiliere = doc.getMatiere() + " (" + doc.getFiliere() + ")";
-            tvDocumentMatiereFiliere.setText(infoMatiereFiliere);
+            tvDocumentMatiereFiliere.setText(itemView.getContext().getString(
+                    R.string.label_matiere_filiere, doc.getMatiere(), doc.getFiliere()));
 
             String textEnseignant = itemView.getContext().getString(R.string.label_par, doc.getNomEnseignant());
             tvDocumentEnseignant.setText(textEnseignant);

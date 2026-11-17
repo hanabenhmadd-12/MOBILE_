@@ -6,6 +6,7 @@ import android.util.Patterns;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -17,12 +18,23 @@ import com.example.myapplication.controller.AuthController;
 import com.example.myapplication.model.Enseignant;
 import com.example.myapplication.model.Etudiant;
 import com.example.myapplication.model.Utilisateur;
+import com.google.android.material.card.MaterialCardView;
+import com.google.android.material.textfield.TextInputLayout;
+
+import java.util.ArrayList;
 
 /**
- * Activité de connexion de l'application UniConnect FSS.
+ * Activité de connexion de l'application UniConnect FSS avec animations fluides et validation visuelle.
  */
 public class LoginActivity extends AppCompatActivity {
 
+    private View layoutHeaderLogin;
+    private MaterialCardView cardErrorBannerLogin;
+    private TextView tvErrorMessageLogin;
+    private ImageView ivCloseErrorLogin;
+    private MaterialCardView cardLoginForm;
+    private TextInputLayout tilEmail;
+    private TextInputLayout tilPassword;
     private EditText etEmail;
     private EditText etPassword;
     private Button btnConnexion;
@@ -38,29 +50,42 @@ public class LoginActivity extends AppCompatActivity {
 
         authController = new AuthController();
         init();
+
+        // Animations d'entrée
+        UiMotion.animateScreen(findViewById(android.R.id.content));
+        UiMotion.animateViewsCascade(layoutHeaderLogin, cardLoginForm, btnConnexion, tvGoToRegister);
+
         verifierSessionActive();
     }
 
     private void init() {
+        layoutHeaderLogin = findViewById(R.id.layoutHeaderLogin);
+        cardErrorBannerLogin = findViewById(R.id.cardErrorBannerLogin);
+        tvErrorMessageLogin = findViewById(R.id.tvErrorMessageLogin);
+        ivCloseErrorLogin = findViewById(R.id.ivCloseErrorLogin);
+
+        if (ivCloseErrorLogin != null) {
+            ivCloseErrorLogin.setOnClickListener(v -> cardErrorBannerLogin.setVisibility(View.GONE));
+        }
+
+        cardLoginForm = findViewById(R.id.cardLoginForm);
+        tilEmail = findViewById(R.id.tilEmail);
+        tilPassword = findViewById(R.id.tilPassword);
         etEmail = findViewById(R.id.etEmail);
         etPassword = findViewById(R.id.etPassword);
         btnConnexion = findViewById(R.id.btnConnexion);
         tvGoToRegister = findViewById(R.id.tvGoToRegister);
         progressBar = findViewById(R.id.progressBar);
 
-        btnConnexion.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                tenterConnexion();
-            }
+        btnConnexion.setOnClickListener(v -> {
+            UiMotion.animatePress(btnConnexion);
+            tenterConnexion();
         });
 
-        tvGoToRegister.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent intent = new Intent(LoginActivity.this, RegisterActivity.class);
-                startActivity(intent);
-            }
+        tvGoToRegister.setOnClickListener(v -> {
+            UiMotion.animatePress(tvGoToRegister);
+            Intent intent = new Intent(LoginActivity.this, RegisterActivity.class);
+            startActivity(intent);
         });
     }
 
@@ -88,21 +113,31 @@ public class LoginActivity extends AppCompatActivity {
      * Valide la saisie et effectue la tentative de connexion via AuthController.
      */
     private void tenterConnexion() {
+        if (cardErrorBannerLogin != null) cardErrorBannerLogin.setVisibility(View.GONE);
+        tilEmail.setError(null);
+        tilPassword.setError(null);
+
         String email = etEmail.getText().toString().trim();
         String password = etPassword.getText().toString().trim();
 
-        if (email.isEmpty() || password.isEmpty()) {
-            Toast.makeText(this, getString(R.string.err_champs_vides), Toast.LENGTH_SHORT).show();
+        if (email.isEmpty()) {
+            tilEmail.setError(getString(R.string.err_champs_vides));
+            afficherErreur("Veuillez renseigner votre adresse email.");
+            etEmail.requestFocus();
             return;
         }
 
         if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
-            Toast.makeText(this, getString(R.string.err_email_invalide), Toast.LENGTH_SHORT).show();
+            tilEmail.setError(getString(R.string.err_email_invalide));
+            afficherErreur("L'adresse email n'a pas un format valide (ex: utilisateur@exemple.com).");
+            etEmail.requestFocus();
             return;
         }
 
         if (password.length() < 6) {
-            Toast.makeText(this, getString(R.string.err_password_court), Toast.LENGTH_SHORT).show();
+            tilPassword.setError(getString(R.string.err_password_court));
+            afficherErreur("Le mot de passe doit comporter au moins 6 caractères.");
+            etPassword.requestFocus();
             return;
         }
 
@@ -118,10 +153,19 @@ public class LoginActivity extends AppCompatActivity {
             @Override
             public void onFailure(String message) {
                 showLoading(false);
-                String msgErr = String.format(getString(R.string.err_auth_failed), message);
-                Toast.makeText(LoginActivity.this, msgErr, Toast.LENGTH_LONG).show();
+                afficherErreur("Échec de connexion : " + message);
             }
         });
+    }
+
+    private void afficherErreur(String msg) {
+        if (cardErrorBannerLogin != null && tvErrorMessageLogin != null) {
+            cardErrorBannerLogin.setVisibility(View.VISIBLE);
+            tvErrorMessageLogin.setText(msg);
+            UiMotion.animateShake(cardErrorBannerLogin);
+        } else {
+            Toast.makeText(this, msg, Toast.LENGTH_LONG).show();
+        }
     }
 
     /**
@@ -140,6 +184,15 @@ public class LoginActivity extends AppCompatActivity {
         } else {
             intent = new Intent(LoginActivity.this, EnseignantHomeActivity.class);
             intent.putExtra("user_nom", utilisateur.getNom());
+            if (utilisateur instanceof Enseignant) {
+                Enseignant e = (Enseignant) utilisateur;
+                if (e.getFilieres() != null) {
+                    intent.putStringArrayListExtra("filieres_enseignant", new ArrayList<>(e.getFilieres()));
+                }
+                if (e.getMatieres() != null) {
+                    intent.putStringArrayListExtra("matieres_enseignant", new ArrayList<>(e.getMatieres()));
+                }
+            }
         }
         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         startActivity(intent);
@@ -150,9 +203,11 @@ public class LoginActivity extends AppCompatActivity {
         if (isLoading) {
             progressBar.setVisibility(View.VISIBLE);
             btnConnexion.setEnabled(false);
+            btnConnexion.setAlpha(0.6f);
         } else {
             progressBar.setVisibility(View.GONE);
             btnConnexion.setEnabled(true);
+            btnConnexion.setAlpha(1.0f);
         }
     }
 }

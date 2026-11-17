@@ -5,6 +5,8 @@ import android.net.Uri;
 import androidx.annotation.NonNull;
 
 import com.example.myapplication.model.CompteRendu;
+import com.example.myapplication.data.LocalDatabaseHelper;
+import com.google.firebase.FirebaseApp;
 import com.google.android.gms.tasks.OnCompleteListener;
 import com.google.android.gms.tasks.OnFailureListener;
 import com.google.android.gms.tasks.OnSuccessListener;
@@ -28,6 +30,7 @@ public class CompteRenduController {
 
     private final FirebaseFirestore mDatabase;
     private final FirebaseStorage mStorage;
+    private final LocalDatabaseHelper localDatabase;
 
     public interface CompteRenduUploadCallback {
         void onSuccess(CompteRendu compteRendu);
@@ -42,6 +45,7 @@ public class CompteRenduController {
     public CompteRenduController() {
         this.mDatabase = FirebaseFirestore.getInstance();
         this.mStorage = FirebaseStorage.getInstance();
+        this.localDatabase = LocalDatabaseHelper.getInstance(FirebaseApp.getInstance().getApplicationContext());
     }
 
     /**
@@ -68,6 +72,7 @@ public class CompteRenduController {
                                     @Override
                                     public void onComplete(@NonNull Task<Void> task) {
                                         if (task.isSuccessful()) {
+                                            localDatabase.saveCompteRendu(cr);
                                             callback.onSuccess(cr);
                                         } else {
                                             String err = task.getException() != null ? task.getException().getMessage() : "Erreur Firestore";
@@ -103,6 +108,7 @@ public class CompteRenduController {
                             List<CompteRendu> list = new ArrayList<>();
                             for (QueryDocumentSnapshot doc : task.getResult()) {
                                 CompteRendu cr = doc.toObject(CompteRendu.class);
+                                localDatabase.saveCompteRendu(cr);
                                 list.add(cr);
                             }
                             Collections.sort(list, new Comparator<CompteRendu>() {
@@ -113,8 +119,8 @@ public class CompteRenduController {
                             });
                             callback.onSuccess(list);
                         } else {
-                            String err = task.getException() != null ? task.getException().getMessage() : "Erreur chargement des comptes rendus";
-                            callback.onFailure(err);
+                            List<CompteRendu> cached = localDatabase.getComptesRendus();
+                            if (!cached.isEmpty()) callback.onSuccess(cached); else callback.onFailure(task.getException() != null ? task.getException().getMessage() : "Erreur chargement des comptes rendus");
                         }
                     }
                 });
