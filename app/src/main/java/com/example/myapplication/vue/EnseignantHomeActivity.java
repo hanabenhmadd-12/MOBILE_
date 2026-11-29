@@ -4,25 +4,30 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
+import android.widget.FrameLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.myapplication.R;
 import com.example.myapplication.controller.AuthController;
+import com.example.myapplication.data.LocalDatabaseHelper;
 import com.example.myapplication.model.Enseignant;
 import com.example.myapplication.model.Utilisateur;
+import com.example.myapplication.util.NotificationsDialogHelper;
 
 import java.util.ArrayList;
 
 /**
- * Activité d'accueil principale pour les Enseignants avec dashboard animé et gestion dynamique des filières/matières.
+ * Activité d'accueil principale pour les Enseignants avec dashboard animé,
+ * centre de notifications in-app et gestion dynamique des filières/matières.
  */
 public class EnseignantHomeActivity extends AppCompatActivity {
 
     private TextView tvNomEnseignant;
     private TextView tvInfosEnseignant;
+    private FrameLayout btnNotifHeaderEnseignant;
+    private TextView tvNotifBadgeCountEnseignant;
 
     private Button btnPublierCours;
     private Button btnMesDocuments;
@@ -53,6 +58,22 @@ public class EnseignantHomeActivity extends AppCompatActivity {
 
         recupererDonneesIntent();
         recupererInfosUtilisateurConnecte();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        actualiserBadgeNotifications();
+    }
+
+    private void actualiserBadgeNotifications() {
+        int count = LocalDatabaseHelper.getInstance(this).getUnreadNotificationsCount("enseignant", idEnseignant);
+        if (count > 0) {
+            tvNotifBadgeCountEnseignant.setVisibility(View.VISIBLE);
+            tvNotifBadgeCountEnseignant.setText(String.valueOf(count));
+        } else {
+            tvNotifBadgeCountEnseignant.setVisibility(View.GONE);
+        }
     }
 
     private void recupererDonneesIntent() {
@@ -105,12 +126,13 @@ public class EnseignantHomeActivity extends AppCompatActivity {
                         tvInfosEnseignant.setText(getString(R.string.label_enseignant_infos,
                                 filieresEnseignant.size(), matieresEnseignant.size()));
                     }
+                    actualiserBadgeNotifications();
                 }
             }
 
             @Override
             public void onFailure(String message) {
-                // Erreur de récupération
+                actualiserBadgeNotifications();
             }
         });
     }
@@ -118,6 +140,8 @@ public class EnseignantHomeActivity extends AppCompatActivity {
     private void init() {
         tvNomEnseignant = findViewById(R.id.tvNomEnseignant);
         tvInfosEnseignant = findViewById(R.id.tvInfosEnseignant);
+        btnNotifHeaderEnseignant = findViewById(R.id.btnNotifHeaderEnseignant);
+        tvNotifBadgeCountEnseignant = findViewById(R.id.tvNotifBadgeCountEnseignant);
 
         btnPublierCours = findViewById(R.id.btnPublierCours);
         btnMesDocuments = findViewById(R.id.btnMesDocuments);
@@ -129,6 +153,16 @@ public class EnseignantHomeActivity extends AppCompatActivity {
         if (nomEnseignant != null) {
             tvNomEnseignant.setText(getString(R.string.welcome_enseignant, nomEnseignant));
         }
+
+        // Centre de notifications
+        btnNotifHeaderEnseignant.setOnClickListener(v -> {
+            NotificationsDialogHelper.show(EnseignantHomeActivity.this, "enseignant", idEnseignant, new Runnable() {
+                @Override
+                public void run() {
+                    actualiserBadgeNotifications();
+                }
+            });
+        });
 
         // Publier un Cours/TP
         btnPublierCours.setOnClickListener(v -> {

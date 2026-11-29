@@ -32,6 +32,7 @@ public class CoursActivity extends AppCompatActivity {
     private ProgressBar progressBarCours;
     private TextView tvEmptyDocuments;
     private RecyclerView rvDocuments;
+    private com.google.android.material.button.MaterialButton btnPublierCoursHeader;
 
     private String userRole;
     private String userFiliere;
@@ -73,7 +74,7 @@ public class CoursActivity extends AppCompatActivity {
         rvDocuments = findViewById(R.id.rvDocuments);
 
         rvDocuments.setLayoutManager(new LinearLayoutManager(this));
-        documentAdapter = new DocumentAdapter(filteredDocumentsList, new DocumentAdapter.OnDocumentClickListener() {
+        documentAdapter = new DocumentAdapter(filteredDocumentsList, userRole, new DocumentAdapter.OnDocumentActionListener() {
             @Override
             public void onOuvrirDocument(Document document) {
                 if (document.getUrl() != null && !document.getUrl().isEmpty()) {
@@ -83,13 +84,20 @@ public class CoursActivity extends AppCompatActivity {
                     Toast.makeText(CoursActivity.this, R.string.err_document_url_introuvable, Toast.LENGTH_SHORT).show();
                 }
             }
+
+            @Override
+            public void onDeposerCR(Document document) {
+                Intent intent = new Intent(CoursActivity.this, DeposerCRActivity.class);
+                intent.putExtra("preselected_document_id", document.getId());
+                startActivity(intent);
+            }
         });
         rvDocuments.setAdapter(documentAdapter);
 
         // Spinner des filtres (Tous, Cours, TP)
         ArrayAdapter<CharSequence> adapterFiltres = ArrayAdapter.createFromResource(
-                this, R.array.array_filtres_doc, android.R.layout.simple_spinner_item);
-        adapterFiltres.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+                this, R.array.array_filtres_doc, R.layout.spinner_item);
+        adapterFiltres.setDropDownViewResource(R.layout.spinner_dropdown_item);
         spFiltreType.setAdapter(adapterFiltres);
 
         spFiltreType.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
@@ -102,6 +110,23 @@ public class CoursActivity extends AppCompatActivity {
             public void onNothingSelected(AdapterView<?> parent) {
             }
         });
+
+        btnPublierCoursHeader = findViewById(R.id.btnPublierCoursHeader);
+        if ("enseignant".equals(userRole) && btnPublierCoursHeader != null) {
+            btnPublierCoursHeader.setVisibility(View.VISIBLE);
+            btnPublierCoursHeader.setOnClickListener(v -> {
+                UiMotion.animatePress(btnPublierCoursHeader);
+                Intent intent = new Intent(CoursActivity.this, PublierCoursActivity.class);
+                intent.putExtra("id_enseignant", idEnseignant);
+                startActivity(intent);
+            });
+        }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        chargerDocuments();
     }
 
     private void chargerDocuments() {

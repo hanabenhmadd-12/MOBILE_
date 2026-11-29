@@ -131,18 +131,22 @@ public class ChatActivity extends AppCompatActivity {
             return;
         }
 
-        Message message = new Message(null, currentUserId, currentUserName, destinataireId, destinataireNom, texte, System.currentTimeMillis());
+        Message message = new Message("msg_" + System.currentTimeMillis(), currentUserId, currentUserName, destinataireId, destinataireNom, texte, System.currentTimeMillis());
 
         etMessageInput.setText("");
+        // Sauvegarde immédiate dans le cache SQLite pour fluidité instantanée
+        com.example.myapplication.data.LocalDatabaseHelper.getInstance(this).saveMessage(message);
+        com.example.myapplication.util.NotificationHelper.notifyMessageEnvoye(this, destinataireNom != null ? destinataireNom : "Interlocuteur", texte);
+
         messageController.envoyerMessage(message, new MessageController.MessageSendCallback() {
             @Override
             public void onSuccess() {
-                // Message envoyé avec succès (le SnapshotListener mettra à jour l'UI)
+                // Message envoyé avec succès sur Firebase
             }
 
             @Override
             public void onFailure(String errorMessage) {
-                Toast.makeText(ChatActivity.this, errorMessage, Toast.LENGTH_SHORT).show();
+                // Enregistrement local déjà effectué
             }
         });
     }

@@ -13,13 +13,20 @@ public class Document {
     private String idEnseignant;
     private String nomEnseignant;
     private long date; // Timestamp Unix millisecondes
+    private String description;
+    private String dateLimite;
 
     // Constructeur vide requis par Firebase Firestore
     public Document() {
     }
 
-    // Constructeur complet
+    // Constructeur complet originel
     public Document(String id, String titre, String type, String matiere, String filiere, String url, String idEnseignant, String nomEnseignant, long date) {
+        this(id, titre, type, matiere, filiere, url, idEnseignant, nomEnseignant, date, "", "");
+    }
+
+    // Constructeur enrichi avec description et date limite pour les TP
+    public Document(String id, String titre, String type, String matiere, String filiere, String url, String idEnseignant, String nomEnseignant, long date, String description, String dateLimite) {
         this.id = id;
         this.titre = titre;
         this.type = type;
@@ -29,6 +36,8 @@ public class Document {
         this.idEnseignant = idEnseignant;
         this.nomEnseignant = nomEnseignant;
         this.date = date;
+        this.description = description != null ? description : "";
+        this.dateLimite = dateLimite != null ? dateLimite : "";
     }
 
     // Getters et Setters
@@ -102,5 +111,21 @@ public class Document {
 
     public void setDate(long date) {
         this.date = date;
+    }
+
+    public String getDescription() {
+        return description != null ? description : "";
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public String getDateLimite() {
+        return dateLimite != null ? dateLimite : "";
+    }
+
+    public void setDateLimite(String dateLimite) {
+        this.dateLimite = dateLimite;
     }
 }

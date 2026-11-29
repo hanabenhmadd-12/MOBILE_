@@ -32,6 +32,8 @@
 
     <!-- Validation et Erreurs -->
     <string name="err_champs_vides">Veuillez remplir tous les champs obligatoires.</string>
+    <string name="err_nom_court">Le nom doit comporter au moins 2 caractères.</string>
+    <string name="err_nom_invalide">Le nom ne doit contenir que des lettres et des espaces.</string>
     <string name="err_email_invalide">Veuillez saisir une adresse email valide.</string>
     <string name="err_password_court">Le mot de passe doit contenir au moins 6 caractères.</string>
     <string name="err_filiere_non_selectionnee">Veuillez sélectionner au moins une filière.</string>
@@ -39,6 +41,13 @@
     <string name="err_auth_failed">Échec de l\'authentification : %1$s</string>
     <string name="msg_connexion_reussie">Connexion réussie !</string>
     <string name="msg_inscription_reussie">Inscription réussie !</string>
+
+    <!-- Récupération Mot de passe -->
+    <string name="btn_forgot_password">Mot de passe oublié ?</string>
+    <string name="title_reset_password">Réinitialiser le mot de passe</string>
+    <string name="desc_reset_password">Saisissez l\'adresse e-mail de votre compte. Un lien de réinitialisation vous sera envoyé par e-mail.</string>
+    <string name="btn_reset_send">Envoyer le lien</string>
+    <string name="msg_reset_success">Un e-mail de réinitialisation de mot de passe a été envoyé à %1$s.</string>
 
     <!-- Titres Accueils -->
     <string name="title_home_etudiant">Espace Étudiant</string>
@@ -110,16 +119,46 @@
     <string name="mention_bien">Bien</string>
     <string name="mention_tres_bien">Très Bien</string>
 
-    <!-- Phase 4 : Comptes Rendus -->
+    <!-- Phase 4 : Comptes Rendus & Évaluations Professeur -->
     <string name="title_deposer_cr">Déposer un Compte Rendu</string>
     <string name="title_consulter_cr">Comptes Rendus Remis</string>
-    <string name="label_choix_document">Sélectionnez le cours/TP concerné :</string>
+    <string name="label_choix_document">Sélectionnez le TP concerné :</string>
     <string name="btn_deposer_cr">Envoyer le compte rendu</string>
     <string name="msg_cr_depose_succes">Compte rendu déposé avec succès !</string>
     <string name="empty_comptes_rendus">Aucun compte rendu soumis pour le moment.</string>
     <string name="label_soumis_par">Étudiant : %1$s</string>
-    <string name="label_document_ref">Pour le TP : %1$s</string>
+    <string name="label_document_ref">TP : %1$s</string>
     <string name="label_document_spinner_item">%1$s (%2$s)</string>
+    <string name="btn_noter_cr">Évaluer / Noter</string>
+    <string name="title_dialog_noter_cr">Évaluation du Compte Rendu</string>
+    <string name="hint_note_cr">Note sur 20 (ex: 16.5)</string>
+    <string name="hint_commentaire_prof">Commentaires et appréciations pour l\'étudiant...</string>
+    <string name="statut_en_attente">En attente d\'évaluation</string>
+    <string name="statut_note">Noté : %1$.2f / 20</string>
+    <string name="label_commentaire_prof">Avis du professeur : %1$s</string>
+    <string name="btn_valider_note_cr">Enregistrer la note</string>
+    <string name="btn_annuler">Annuler</string>
+    <string name="msg_cr_note_succes">Compte rendu évalué avec succès ! Note : %1$.2f / 20</string>
+    <string name="btn_deposer_mon_cr">Déposer un CR</string>
+    <string name="filter_cr_tous">Tous (%1$d)</string>
+    <string name="filter_cr_en_attente">À corriger (%1$d)</string>
+    <string name="filter_cr_notes">Notés (%1$d)</string>
+    <string name="hint_recherche_cr">Rechercher par étudiant ou TP...</string>
+    <string name="hint_description_cours">Description / Objectifs pédagogiques (Optionnel)</string>
+    <string name="hint_date_limite_tp">Date limite de soumission (ex: 30/11/2026)</string>
+    <string name="hint_remarque_etudiant">Remarques ou liens (ex: dépôt GitHub, binôme...)</string>
+    <string name="label_remarques_etudiant">Remarques de l\'étudiant : %1$s</string>
+
+    <!-- Notifications In-App & Système -->
+    <string name="title_centre_notifications">Notifications</string>
+    <string name="empty_notifications">Aucune notification pour le moment.</string>
+    <string name="btn_tout_marquer_lu">Tout marquer comme lu</string>
+    <string name="notif_nouveau_cours_titre">Nouveau %1$s publié !</string>
+    <string name="notif_nouveau_cours_msg">Le document \"%1$s\" a été publié en %2$s pour la filière %3$s.</string>
+    <string name="notif_nouveau_cr_titre">Nouveau Compte Rendu reçu</string>
+    <string name="notif_nouveau_cr_msg">%1$s a déposé son compte rendu pour le TP \"%2$s\".</string>
+    <string name="notif_cr_note_titre">Votre TP \"%1$s\" a été noté !</string>
+    <string name="notif_cr_note_msg">Note attribuée : %1$.2f/20. %2$s</string>
 
     <!-- Phase 4 : Messagerie -->
     <string name="title_messages">Discussions</string>
@@ -135,9 +174,9 @@
         <item>LSI1</item>
         <item>LSI2</item>
         <item>LSI3</item>
-        <item>LSI4</item>
         <item>LFIG1</item>
         <item>LFIG2</item>
+        <item>LFIG3</item>
     </string-array>
 
     <string-array name="array_matieres">

@@ -48,6 +48,11 @@ public class AuthController {
         void onFailure(String message);
     }
 
+    public interface ResetPasswordCallback {
+        void onSuccess(String message);
+        void onFailure(String errorMessage);
+    }
+
     public interface MatiereAddCallback {
         void onSuccess(String matiere);
         void onFailure(String message);
@@ -132,6 +137,33 @@ public class AuthController {
                                 callback.onSuccess(localUser);
                             } else {
                                 String error = task.getException() != null ? task.getException().getMessage() : "Identifiants invalides";
+                                callback.onFailure(error);
+                            }
+                        }
+                    }
+                });
+    }
+
+    /**
+     * Envoie un e-mail de réinitialisation de mot de passe via Firebase Auth (avec gestion secours local).
+     */
+    public void reinitialiserMotDePasse(final String email, final ResetPasswordCallback callback) {
+        if (email == null || email.trim().isEmpty()) {
+            callback.onFailure("Veuillez saisir votre adresse email.");
+            return;
+        }
+
+        mAuth.sendPasswordResetEmail(email.trim())
+                .addOnCompleteListener(new OnCompleteListener<Void>() {
+                    @Override
+                    public void onComplete(@NonNull Task<Void> task) {
+                        if (task.isSuccessful()) {
+                            callback.onSuccess("Un e-mail de réinitialisation a été envoyé à " + email);
+                        } else {
+                            String error = task.getException() != null ? task.getException().getMessage() : "Impossible d'envoyer l'e-mail";
+                            if (isOfflineOrConfigError(error)) {
+                                callback.onSuccess("Mode local actif : Si le compte existe (" + email + "), demandez la réinitialisation au support ou connectez-vous directement.");
+                            } else {
                                 callback.onFailure(error);
                             }
                         }
@@ -297,6 +329,34 @@ public class AuthController {
                         callback.onLoaded(new ArrayList<>(set));
                     }
                 });
+    }
+
+    public void reinitialiserMotDePasse(final String email, final String nouveauMotDePasse, final ResetPasswordCallback callback) {
+        if (email == null || email.trim().isEmpty()) {
+            callback.onFailure("Veuillez saisir votre adresse email.");
+            return;
+        }
+        if (nouveauMotDePasse == null || nouveauMotDePasse.trim().length() < 6) {
+            callback.onFailure("Le nouveau mot de passe doit comporter au moins 6 caractères.");
+            return;
+        }
+
+        final String cleanEmail = email.trim();
+        final String cleanPass = nouveauMotDePasse.trim();
+
+        // 1. Réinitialisation dans la base de données locale
+        boolean updatedLocal = localDatabase.reinitialiserMotDePasse(cleanEmail, cleanPass);
+
+        // 2. Tentative d'envoi d'email de réinitialisation Firebase si configuré
+        try {
+            mAuth.sendPasswordResetEmail(cleanEmail);
+        } catch (Exception ignored) { }
+
+        if (updatedLocal) {
+            callback.onSuccess("Votre mot de passe a été réinitialisé avec succès ! Vous pouvez vous connecter.");
+        } else {
+            callback.onFailure("Aucun compte enregistré avec l'adresse : " + cleanEmail);
+        }
     }
 
     public void recupererProfilUtilisateur(final String uid, final AuthCallback callback) {

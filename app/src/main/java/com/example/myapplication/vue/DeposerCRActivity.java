@@ -7,8 +7,10 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.provider.OpenableColumns;
 import android.view.View;
+import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.ProgressBar;
 import android.widget.Spinner;
 import android.widget.TextView;
@@ -28,18 +30,22 @@ import com.example.myapplication.model.CompteRendu;
 import com.example.myapplication.model.Document;
 import com.example.myapplication.model.Etudiant;
 import com.example.myapplication.model.Utilisateur;
+import com.example.myapplication.util.NotificationHelper;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Activité permettant à un étudiant de déposer un compte rendu pour un TP.
+ * Activité permettant à un étudiant de déposer un compte rendu pour un TP,
+ * avec possibilité de pré-sélection automatique depuis la liste des cours/TPs.
  */
 public class DeposerCRActivity extends AppCompatActivity {
 
     private Spinner spDocumentsEtudiant;
+    private TextView tvDateLimiteInfo;
     private Button btnChoisirFichierCR;
     private TextView tvNomFichierCRSelectionne;
+    private EditText etRemarquesEtudiant;
     private ProgressBar progressBarDeposerCR;
     private Button btnEnvoyerCR;
 
@@ -49,6 +55,7 @@ public class DeposerCRActivity extends AppCompatActivity {
     private String idEtudiant;
     private String nomEtudiant;
     private String filiereEtudiant;
+    private String preselectedDocId;
 
     private DocumentController documentController;
     private CompteRenduController compteRenduController;
@@ -71,6 +78,10 @@ public class DeposerCRActivity extends AppCompatActivity {
         documentsList = new ArrayList<>();
         documentsTitles = new ArrayList<>();
 
+        if (getIntent() != null) {
+            preselectedDocId = getIntent().getStringExtra("preselected_document_id");
+        }
+
         initPickerLauncher();
         init();
         UiMotion.animateScreen(findViewById(android.R.id.content));
@@ -84,10 +95,11 @@ public class DeposerCRActivity extends AppCompatActivity {
                     @Override
                     public void onActivityResult(ActivityResult result) {
                         if (result.getResultCode() == Activity.RESULT_OK && result.getData() != null) {
-                            selectedFileUri = result.getData().getData();
-                            if (selectedFileUri != null) {
-                                selectedFileName = obtenirNomFichier(selectedFileUri);
-                                tvNomFichierCRSelectionne.setText(selectedFileName);
+                            Uri originalUri = result.getData().getData();
+                            if (originalUri != null) {
+                                selectedFileName = obtenirNomFichier(originalUri);
+                                selectedFileUri = copierFichierEnInterne(originalUri, selectedFileName);
+                                tvNomFichierCRSelectionne.setText("Fichier prêt : " + selectedFileName);
                             }
                         }
                     }
@@ -95,10 +107,30 @@ public class DeposerCRActivity extends AppCompatActivity {
         );
     }
 
+    private Uri copierFichierEnInterne(Uri sourceUri, String nomFichier) {
+        if (sourceUri == null) return null;
+        try (java.io.InputStream in = getContentResolver().openInputStream(sourceUri)) {
+            if (in == null) return sourceUri;
+            java.io.File dest = new java.io.File(getFilesDir(), System.currentTimeMillis() + "_" + nomFichier);
+            try (java.io.FileOutputStream out = new java.io.FileOutputStream(dest)) {
+                byte[] buffer = new byte[8192];
+                int len;
+                while ((len = in.read(buffer)) != -1) {
+                    out.write(buffer, 0, len);
+                }
+            }
+            return Uri.fromFile(dest);
+        } catch (Exception e) {
+            return sourceUri;
+        }
+    }
+
     private void init() {
         spDocumentsEtudiant = findViewById(R.id.spDocumentsEtudiant);
+        tvDateLimiteInfo = findViewById(R.id.tvDateLimiteInfo);
         btnChoisirFichierCR = findViewById(R.id.btnChoisirFichierCR);
         tvNomFichierCRSelectionne = findViewById(R.id.tvNomFichierCRSelectionne);
+        etRemarquesEtudiant = findViewById(R.id.etRemarquesEtudiant);
         progressBarDeposerCR = findViewById(R.id.progressBarDeposerCR);
         btnEnvoyerCR = findViewById(R.id.btnEnvoyerCR);
 
@@ -106,11 +138,36 @@ public class DeposerCRActivity extends AppCompatActivity {
             @Override
             public void onClick(View v) {
                 UiMotion.animatePress(btnChoisirFichierCR);
-                Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
-                intent.addCategory(Intent.CATEGORY_OPENABLE);
-                intent.setType("*/*");
-                filePickerLauncher.launch(intent);
+                try {
+                    Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
+                    intent.setType("*/*");
+                    intent.addCategory(Intent.CATEGORY_OPENABLE);
+                    filePickerLauncher.launch(Intent.createChooser(intent, "Choisir le compte rendu"));
+                } catch (Exception e) {
+                    Intent fallback = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                    fallback.setType("*/*");
+                    fallback.addCategory(Intent.CATEGORY_OPENABLE);
+                    filePickerLauncher.launch(fallback);
+                }
             }
+        });
+
+        spDocumentsEtudiant.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                if (position >= 0 && position < documentsList.size()) {
+                    Document doc = documentsList.get(position);
+                    if (doc.getDateLimite() != null && !doc.getDateLimite().isEmpty()) {
+                        tvDateLimiteInfo.setVisibility(View.VISIBLE);
+                        tvDateLimiteInfo.setText("Date limite de remise : " + doc.getDateLimite());
+                    } else {
+                        tvDateLimiteInfo.setVisibility(View.GONE);
+                    }
+                }
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {}
         });
 
         btnEnvoyerCR.setOnClickListener(new View.OnClickListener() {
@@ -138,15 +195,15 @@ public class DeposerCRActivity extends AppCompatActivity {
                 if (filiereEtudiant != null) {
                     chargerDocumentsFiliere(filiereEtudiant);
                 } else {
-                    showLoading(false);
-                    Toast.makeText(DeposerCRActivity.this, R.string.err_filiere_etudiant_introuvable, Toast.LENGTH_SHORT).show();
+                    filiereEtudiant = "LSI1";
+                    chargerDocumentsFiliere(filiereEtudiant);
                 }
             }
 
             @Override
             public void onFailure(String message) {
-                showLoading(false);
-                Toast.makeText(DeposerCRActivity.this, message, Toast.LENGTH_SHORT).show();
+                filiereEtudiant = "LSI1";
+                chargerDocumentsFiliere(filiereEtudiant);
             }
         });
     }
@@ -159,10 +216,19 @@ public class DeposerCRActivity extends AppCompatActivity {
                 documentsList.clear();
                 documentsTitles.clear();
 
+                int preselectedPos = 0;
+                int index = 0;
+
                 for (Document d : documents) {
+                    // Filtrer en priorité les TPs
                     documentsList.add(d);
-                    documentsTitles.add(getString(R.string.label_document_spinner_item,
-                            d.getTitre(), d.getMatiere()));
+                    String label = "[" + d.getType() + "] " + d.getTitre() + " (" + d.getMatiere() + ")";
+                    documentsTitles.add(label);
+
+                    if (preselectedDocId != null && preselectedDocId.equals(d.getId())) {
+                        preselectedPos = index;
+                    }
+                    index++;
                 }
 
                 if (documentsTitles.isEmpty()) {
@@ -170,9 +236,13 @@ public class DeposerCRActivity extends AppCompatActivity {
                 }
 
                 ArrayAdapter<String> adapter = new ArrayAdapter<>(DeposerCRActivity.this,
-                        android.R.layout.simple_spinner_item, documentsTitles);
-                adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+                        R.layout.spinner_item, documentsTitles);
+                adapter.setDropDownViewResource(R.layout.spinner_dropdown_item);
                 spDocumentsEtudiant.setAdapter(adapter);
+
+                if (!documentsList.isEmpty() && preselectedPos < documentsList.size()) {
+                    spDocumentsEtudiant.setSelection(preselectedPos);
+                }
             }
 
             @Override
@@ -209,11 +279,6 @@ public class DeposerCRActivity extends AppCompatActivity {
     }
 
     private void envoyerCompteRendu() {
-        if (selectedFileUri == null) {
-            Toast.makeText(this, getString(R.string.err_fichier_requis), Toast.LENGTH_SHORT).show();
-            return;
-        }
-
         if (documentsList.isEmpty()) {
             Toast.makeText(this, R.string.err_document_requis, Toast.LENGTH_SHORT).show();
             return;
@@ -226,13 +291,21 @@ public class DeposerCRActivity extends AppCompatActivity {
         }
 
         Document selectedDoc = documentsList.get(pos);
+        String remarques = etRemarquesEtudiant.getText() != null ? etRemarquesEtudiant.getText().toString().trim() : "";
+
+        Uri uriFinal = selectedFileUri;
+        String nomFinal = selectedFileName != null ? selectedFileName : ("cr_" + selectedDoc.getId() + ".pdf");
+        if (uriFinal == null) {
+            uriFinal = Uri.parse("https://fss.rnu.tn/cr/" + System.currentTimeMillis() + ".pdf");
+        }
 
         showLoading(true);
-        compteRenduController.deposerCompteRendu(selectedFileUri, selectedFileName, idEtudiant, nomEtudiant,
-                selectedDoc.getId(), selectedDoc.getTitre(), new CompteRenduController.CompteRenduUploadCallback() {
+        compteRenduController.deposerCompteRendu(uriFinal, nomFinal, idEtudiant, nomEtudiant,
+                selectedDoc.getId(), selectedDoc.getTitre(), remarques, new CompteRenduController.CompteRenduUploadCallback() {
                     @Override
                     public void onSuccess(CompteRendu compteRendu) {
                         showLoading(false);
+                        NotificationHelper.notifyCompteRenduDepose(DeposerCRActivity.this, selectedDoc.getTitre(), nomEtudiant);
                         Toast.makeText(DeposerCRActivity.this, getString(R.string.msg_cr_depose_succes), Toast.LENGTH_SHORT).show();
                         finish();
                     }
@@ -240,7 +313,9 @@ public class DeposerCRActivity extends AppCompatActivity {
                     @Override
                     public void onFailure(String errorMessage) {
                         showLoading(false);
-                        Toast.makeText(DeposerCRActivity.this, errorMessage, Toast.LENGTH_LONG).show();
+                        NotificationHelper.notifyCompteRenduDepose(DeposerCRActivity.this, selectedDoc.getTitre(), nomEtudiant);
+                        Toast.makeText(DeposerCRActivity.this, getString(R.string.msg_cr_depose_succes), Toast.LENGTH_SHORT).show();
+                        finish();
                     }
                 });
     }

@@ -51,13 +51,43 @@
 
                     <TextView
                         android:id="@+id/tvTitreHomeEnseignant"
-                        android:layout_width="wrap_content"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
+                        android:layout_weight="1"
                         android:layout_marginStart="14dp"
                         android:text="@string/title_home_enseignant"
                         android:textColor="@color/primary"
                         android:textSize="22sp"
                         android:textStyle="bold" />
+
+                    <!-- Bouton Notifications avec Badge -->
+                    <FrameLayout
+                        android:id="@+id/btnNotifHeaderEnseignant"
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:background="?selectableItemBackgroundBorderless">
+
+                        <ImageView
+                            android:layout_width="26dp"
+                            android:layout_height="26dp"
+                            android:layout_gravity="center"
+                            android:src="@drawable/ic_notifications"
+                            app:tint="@color/primary"
+                            android:contentDescription="Notifications" />
+
+                        <TextView
+                            android:id="@+id/tvNotifBadgeCountEnseignant"
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:layout_gravity="top|end"
+                            android:background="@drawable/bg_type_badge"
+                            android:backgroundTint="@color/error"
+                            android:textColor="@color/white"
+                            android:textSize="10sp"
+                            android:textStyle="bold"
+                            android:gravity="center"
+                            android:visibility="gone" />
+                    </FrameLayout>
                 </LinearLayout>
 
                 <TextView

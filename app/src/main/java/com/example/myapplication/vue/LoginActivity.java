@@ -3,6 +3,7 @@ package com.example.myapplication.vue;
 import android.content.Intent;
 import android.os.Bundle;
 import android.util.Patterns;
+import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
@@ -39,6 +40,7 @@ public class LoginActivity extends AppCompatActivity {
     private EditText etPassword;
     private Button btnConnexion;
     private TextView tvGoToRegister;
+    private TextView tvForgotPassword;
     private ProgressBar progressBar;
 
     private AuthController authController;
@@ -75,6 +77,7 @@ public class LoginActivity extends AppCompatActivity {
         etPassword = findViewById(R.id.etPassword);
         btnConnexion = findViewById(R.id.btnConnexion);
         tvGoToRegister = findViewById(R.id.tvGoToRegister);
+        tvForgotPassword = findViewById(R.id.tvForgotPassword);
         progressBar = findViewById(R.id.progressBar);
 
         btnConnexion.setOnClickListener(v -> {
@@ -87,6 +90,81 @@ public class LoginActivity extends AppCompatActivity {
             Intent intent = new Intent(LoginActivity.this, RegisterActivity.class);
             startActivity(intent);
         });
+
+        if (tvForgotPassword != null) {
+            tvForgotPassword.setOnClickListener(v -> {
+                UiMotion.animatePress(tvForgotPassword);
+                demanderReinitialisationMotDePasse();
+            });
+        }
+    }
+
+    private void demanderReinitialisationMotDePasse() {
+        android.app.AlertDialog.Builder builder = new android.app.AlertDialog.Builder(this);
+        View dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_recuperer_mdp, null);
+        builder.setView(dialogView);
+        final android.app.AlertDialog dialog = builder.create();
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+        }
+
+        final com.google.android.material.textfield.TextInputEditText etResetEmail = dialogView.findViewById(R.id.etResetEmail);
+        final com.google.android.material.textfield.TextInputEditText etResetNewPassword = dialogView.findViewById(R.id.etResetNewPassword);
+        final com.google.android.material.textfield.TextInputEditText etResetConfirmPassword = dialogView.findViewById(R.id.etResetConfirmPassword);
+        final TextView tvResetError = dialogView.findViewById(R.id.tvResetError);
+        Button btnAnnuler = dialogView.findViewById(R.id.btnAnnulerReset);
+        Button btnValider = dialogView.findViewById(R.id.btnValiderReset);
+
+        String emailActuel = etEmail.getText() != null ? etEmail.getText().toString().trim() : "";
+        if (!emailActuel.isEmpty()) {
+            etResetEmail.setText(emailActuel);
+        }
+
+        btnAnnuler.setOnClickListener(v -> dialog.dismiss());
+
+        btnValider.setOnClickListener(v -> {
+            String email = etResetEmail.getText() != null ? etResetEmail.getText().toString().trim() : "";
+            String newPass = etResetNewPassword.getText() != null ? etResetNewPassword.getText().toString().trim() : "";
+            String confirmPass = etResetConfirmPassword.getText() != null ? etResetConfirmPassword.getText().toString().trim() : "";
+
+            if (email.isEmpty() || !Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+                tvResetError.setVisibility(View.VISIBLE);
+                tvResetError.setText(getString(R.string.err_email_invalide));
+                return;
+            }
+
+            if (newPass.length() < 6) {
+                tvResetError.setVisibility(View.VISIBLE);
+                tvResetError.setText(getString(R.string.err_password_court));
+                return;
+            }
+
+            if (!newPass.equals(confirmPass)) {
+                tvResetError.setVisibility(View.VISIBLE);
+                tvResetError.setText("Les mots de passe ne correspondent pas.");
+                return;
+            }
+
+            tvResetError.setVisibility(View.GONE);
+
+            authController.reinitialiserMotDePasse(email, newPass, new AuthController.ResetPasswordCallback() {
+                @Override
+                public void onSuccess(String message) {
+                    dialog.dismiss();
+                    etEmail.setText(email);
+                    etPassword.setText(newPass);
+                    Toast.makeText(LoginActivity.this, message, Toast.LENGTH_LONG).show();
+                }
+
+                @Override
+                public void onFailure(String errorMessage) {
+                    tvResetError.setVisibility(View.VISIBLE);
+                    tvResetError.setText(errorMessage);
+                }
+            });
+        });
+
+        dialog.show();
     }
 
     /**

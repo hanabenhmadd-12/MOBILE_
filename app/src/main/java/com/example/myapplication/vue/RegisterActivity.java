@@ -143,8 +143,8 @@ public class RegisterActivity extends AppCompatActivity {
 
         // Spinner pour les filières Étudiant
         ArrayAdapter<CharSequence> adapterFilieres = ArrayAdapter.createFromResource(
-                this, R.array.array_filieres, android.R.layout.simple_spinner_item);
-        adapterFilieres.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+                this, R.array.array_filieres, R.layout.spinner_item);
+        adapterFilieres.setDropDownViewResource(R.layout.spinner_dropdown_item);
         spFiliereEtudiant.setAdapter(adapterFilieres);
 
         // Basculement de rôle avec animation fluide
@@ -309,6 +309,20 @@ public class RegisterActivity extends AppCompatActivity {
         if (nom.isEmpty()) {
             tilNom.setError(getString(R.string.err_champs_vides));
             afficherErreurInterface("Veuillez renseigner votre Nom et Prénom pour créer votre compte.", false);
+            etNom.requestFocus();
+            return;
+        }
+
+        if (nom.length() < 2) {
+            tilNom.setError(getString(R.string.err_nom_court));
+            afficherErreurInterface("Le nom et prénom doit comporter au moins 2 caractères.", false);
+            etNom.requestFocus();
+            return;
+        }
+
+        if (!nom.matches("^[a-zA-Zà-ÿÀ-Ÿ\\s'-]+$")) {
+            tilNom.setError(getString(R.string.err_nom_invalide));
+            afficherErreurInterface("Le nom et prénom ne doit contenir que des lettres, des espaces, des tirets ou des apostrophes.", false);
             etNom.requestFocus();
             return;
         }

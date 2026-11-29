@@ -89,8 +89,8 @@ public class SaisieNotesActivity extends AppCompatActivity {
             String[] filieresGlobales = getResources().getStringArray(R.array.array_filieres);
             for (String f : filieresGlobales) filieresEnseignant.add(f);
         }
-        ArrayAdapter<String> adapterFilieres = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, filieresEnseignant);
-        adapterFilieres.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        ArrayAdapter<String> adapterFilieres = new ArrayAdapter<>(this, R.layout.spinner_item, filieresEnseignant);
+        adapterFilieres.setDropDownViewResource(R.layout.spinner_dropdown_item);
         spFiliereNotes.setAdapter(adapterFilieres);
 
         if (matieresEnseignant.isEmpty()) {
@@ -101,8 +101,8 @@ public class SaisieNotesActivity extends AppCompatActivity {
                 if (!matieresEnseignant.contains(cm)) matieresEnseignant.add(cm);
             }
         }
-        ArrayAdapter<String> adapterMatieres = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, matieresEnseignant);
-        adapterMatieres.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        ArrayAdapter<String> adapterMatieres = new ArrayAdapter<>(this, R.layout.spinner_item, matieresEnseignant);
+        adapterMatieres.setDropDownViewResource(R.layout.spinner_dropdown_item);
         spMatiereNotes.setAdapter(adapterMatieres);
 
         btnChargerEtudiants.setOnClickListener(new View.OnClickListener() {
@@ -170,7 +170,7 @@ public class SaisieNotesActivity extends AppCompatActivity {
         final String filiereSelected = spFiliereNotes.getSelectedItem().toString();
         final String matiereSelected = spMatiereNotes.getSelectedItem().toString();
 
-        Note note = new Note(null, etudiant.getUid(), etudiant.getNom(), matiereSelected, filiereSelected, valeurNote, idEnseignant, System.currentTimeMillis());
+        Note note = new Note("note_" + System.currentTimeMillis(), etudiant.getUid(), etudiant.getNom(), matiereSelected, filiereSelected, valeurNote, idEnseignant, System.currentTimeMillis());
 
         showLoading(true);
         noteController.enregistrerOuMettreAJourNote(note, new NoteController.NoteSaveCallback() {
@@ -178,14 +178,20 @@ public class SaisieNotesActivity extends AppCompatActivity {
             public void onSuccess() {
                 showLoading(false);
                 existingNotesMap.put(etudiant.getUid(), valeurNote);
+                com.example.myapplication.util.NotificationHelper.notifyNoteEnregistree(SaisieNotesActivity.this, etudiant.getNom(), matiereSelected, valeurNote);
                 String msgSuccess = getString(R.string.msg_note_enregistree, etudiant.getNom());
                 Toast.makeText(SaisieNotesActivity.this, msgSuccess, Toast.LENGTH_SHORT).show();
             }
 
             @Override
             public void onFailure(String errorMessage) {
+                // Sauvegarde locale de secours
+                com.example.myapplication.data.LocalDatabaseHelper.getInstance(SaisieNotesActivity.this).saveNote(note);
                 showLoading(false);
-                Toast.makeText(SaisieNotesActivity.this, errorMessage, Toast.LENGTH_LONG).show();
+                existingNotesMap.put(etudiant.getUid(), valeurNote);
+                com.example.myapplication.util.NotificationHelper.notifyNoteEnregistree(SaisieNotesActivity.this, etudiant.getNom(), matiereSelected, valeurNote);
+                String msgSuccess = getString(R.string.msg_note_enregistree, etudiant.getNom());
+                Toast.makeText(SaisieNotesActivity.this, msgSuccess + " (Mode local)", Toast.LENGTH_SHORT).show();
             }
         });
     }

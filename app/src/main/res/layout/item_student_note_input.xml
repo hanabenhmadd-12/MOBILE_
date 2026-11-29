@@ -36,6 +36,9 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:inputType="numberDecimal"
+                android:textColor="@color/text_input"
+                android:textColorHint="@color/text_hint"
+                android:textStyle="bold"
                 android:gravity="center" />
         </com.google.android.material.textfield.TextInputLayout>
 

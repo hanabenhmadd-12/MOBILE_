@@ -10,34 +10,34 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="24dp">
+        android:padding="20dp">
 
         <TextView
             android:id="@+id/tvTitlePublier"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/title_publier_cours"
-            android:textSize="26sp"
+            android:textSize="24sp"
             android:textStyle="bold"
             android:textColor="@color/primary"
-            android:layout_marginBottom="24dp" />
+            android:layout_marginBottom="18dp" />
 
-        <!-- Form Card 3D -->
+        <!-- Formulaire Carte 3D -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:cardCornerRadius="20dp"
-            app:cardElevation="8dp"
-            app:strokeColor="@color/card_3d_stroke"
-            app:strokeWidth="1.5dp"
+            app:cardCornerRadius="18dp"
+            app:cardElevation="3dp"
+            app:strokeColor="@color/outline"
+            app:strokeWidth="1.2dp"
             app:cardBackgroundColor="@color/surface"
-            android:layout_marginBottom="24dp">
+            android:layout_marginBottom="20dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="20dp">
+                android:padding="18dp">
 
                 <!-- Titre du document -->
                 <com.google.android.material.textfield.TextInputLayout
@@ -45,93 +45,184 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="@string/hint_titre_document"
-                    app:boxCornerRadiusTopStart="14dp"
-                    app:boxCornerRadiusTopEnd="14dp"
-                    app:boxCornerRadiusBottomStart="14dp"
-                    app:boxCornerRadiusBottomEnd="14dp"
-                    android:layout_marginBottom="16dp">
+                    app:startIconDrawable="@drawable/ic_assignment"
+                    app:startIconTint="@color/primary"
+                    app:boxCornerRadiusTopStart="12dp"
+                    app:boxCornerRadiusTopEnd="12dp"
+                    app:boxCornerRadiusBottomStart="12dp"
+                    app:boxCornerRadiusBottomEnd="12dp"
+                    android:layout_marginBottom="14dp">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etTitreDocument"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:inputType="textCapSentences" />
+                        android:inputType="textCapSentences"
+                        android:textColor="@color/text_input"
+                        android:textColorHint="@color/text_hint"
+                        android:textSize="15sp" />
                 </com.google.android.material.textfield.TextInputLayout>
 
-                <!-- Type de document -->
+                <!-- Type de document (Cours ou TP) -->
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/label_type_document"
-                    android:textSize="14sp"
+                    android:textSize="13sp"
                     android:textStyle="bold"
-                    android:textColor="@color/text_primary"
+                    android:textColor="@color/primary"
                     android:layout_marginBottom="4dp" />
 
                 <Spinner
                     android:id="@+id/spTypeDocument"
                     android:layout_width="match_parent"
-                    android:layout_height="50dp"
+                    android:layout_height="48dp"
                     android:spinnerMode="dropdown"
                     android:background="@android:drawable/btn_dropdown"
-                    android:layout_marginBottom="16dp" />
+                    android:layout_marginBottom="14dp" />
 
                 <!-- Matière -->
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/label_matiere"
-                    android:textSize="14sp"
+                    android:textSize="13sp"
                     android:textStyle="bold"
-                    android:textColor="@color/text_primary"
+                    android:textColor="@color/primary"
                     android:layout_marginBottom="4dp" />
 
                 <Spinner
                     android:id="@+id/spMatiereDocument"
                     android:layout_width="match_parent"
-                    android:layout_height="50dp"
+                    android:layout_height="48dp"
                     android:spinnerMode="dropdown"
                     android:background="@android:drawable/btn_dropdown"
-                    android:layout_marginBottom="16dp" />
+                    android:layout_marginBottom="14dp" />
 
                 <!-- Filière -->
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/label_filiere"
-                    android:textSize="14sp"
+                    android:textSize="13sp"
                     android:textStyle="bold"
-                    android:textColor="@color/text_primary"
+                    android:textColor="@color/primary"
                     android:layout_marginBottom="4dp" />
 
                 <Spinner
                     android:id="@+id/spFiliereDocument"
                     android:layout_width="match_parent"
-                    android:layout_height="50dp"
+                    android:layout_height="48dp"
                     android:spinnerMode="dropdown"
                     android:background="@android:drawable/btn_dropdown"
-                    android:layout_marginBottom="24dp" />
+                    android:layout_marginBottom="14dp" />
+
+                <!-- Date limite (affichée uniquement pour les TPs) -->
+                <LinearLayout
+                    android:id="@+id/layoutDateLimiteTP"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone"
+                    android:layout_marginBottom="14dp">
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="@string/hint_date_limite_tp"
+                        app:boxCornerRadiusTopStart="12dp"
+                        app:boxCornerRadiusTopEnd="12dp"
+                        app:boxCornerRadiusBottomStart="12dp"
+                        app:boxCornerRadiusBottomEnd="12dp">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/etDateLimiteDocument"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:inputType="text"
+                            android:textColor="@color/text_input"
+                            android:textColorHint="@color/text_hint"
+                            android:textSize="14sp" />
+                    </com.google.android.material.textfield.TextInputLayout>
+                </LinearLayout>
+
+                <!-- Description / Consignes pédagogiques -->
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/hint_description_cours"
+                    app:boxCornerRadiusTopStart="12dp"
+                    app:boxCornerRadiusTopEnd="12dp"
+                    app:boxCornerRadiusBottomStart="12dp"
+                    app:boxCornerRadiusBottomEnd="12dp"
+                    android:layout_marginBottom="14dp">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/etDescriptionDocument"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minLines="3"
+                        android:gravity="top"
+                        android:inputType="textCapSentences|textMultiLine"
+                        android:textColor="@color/text_input"
+                        android:textColorHint="@color/text_hint"
+                        android:textSize="14sp" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <!-- Lien ou URL du document (Optionnel) -->
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="Lien / URL du cours (Drive, Web...) (Optionnel)"
+                    app:boxCornerRadiusTopStart="12dp"
+                    app:boxCornerRadiusTopEnd="12dp"
+                    app:boxCornerRadiusBottomStart="12dp"
+                    app:boxCornerRadiusBottomEnd="12dp"
+                    android:layout_marginBottom="16dp">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/etLienDocument"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="textUri"
+                        android:textColor="@color/text_input"
+                        android:textColorHint="@color/text_hint"
+                        android:textSize="14sp" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <!-- Séparateur ou choix de fichier -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="OU Joindre un fichier depuis votre téléphone :"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/primary"
+                    android:layout_marginBottom="8dp" />
 
                 <!-- Choix du fichier -->
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnChoisirFichier"
                     style="@style/Widget.MaterialComponents.Button.OutlinedButton"
                     android:layout_width="match_parent"
-                    android:layout_height="52dp"
+                    android:layout_height="50dp"
                     android:text="@string/btn_choisir_fichier"
                     android:textColor="@color/primary"
                     android:textStyle="bold"
                     app:strokeColor="@color/primary"
-                    app:strokeWidth="1.5dp"
-                    app:cornerRadius="14dp"
-                    android:layout_marginBottom="10dp" />
+                    app:strokeWidth="1.2dp"
+                    app:cornerRadius="12dp"
+                    android:layout_marginBottom="8dp" />
 
                 <TextView
                     android:id="@+id/tvNomFichierSelectionne"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/aucun_fichier_selectionne"
-                    android:textSize="14sp"
+                    android:textSize="13sp"
                     android:textColor="@color/text_secondary"
                     android:layout_gravity="center_horizontal" />
 
@@ -146,19 +237,19 @@
             android:layout_gravity="center_horizontal"
             android:layout_marginBottom="16dp" />
 
-        <!-- Bouton Publier 3D -->
+        <!-- Bouton Publier -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnPublierDocument"
             android:layout_width="match_parent"
-            android:layout_height="56dp"
+            android:layout_height="54dp"
             android:text="@string/btn_publier"
             android:textSize="16sp"
             android:textStyle="bold"
-            app:cornerRadius="16dp"
+            app:cornerRadius="14dp"
             app:icon="@drawable/ic_send"
             app:iconGravity="textStart"
             app:iconTint="@color/white"
-            android:elevation="6dp"
+            android:elevation="4dp"
             android:backgroundTint="@color/primary" />
 
     </LinearLayout>

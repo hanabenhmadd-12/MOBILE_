@@ -19,12 +19,25 @@
     <!-- Couleurs Texte Haute Définition et Contraste Élevé -->
     <color name="text_primary">#111827</color>
     <color name="text_secondary">#374151</color>
+    <color name="text_input">#111827</color>
+    <color name="text_hint">#6B7280</color>
+    <color name="input_background">#FFFFFF</color>
     <color name="outline">#C5B492</color>
     <color name="error">#DC2626</color>
     <color name="success">#16A34A</color>
     <color name="white">#FFFFFFFF</color>
     <color name="black">#FF000000</color>
     <color name="gray_light">#ECE3D1</color>
+
+    <!-- Badges Cours, TPs, Évaluation -->
+    <color name="badge_cours">#1D4ED8</color>
+    <color name="badge_cours_bg">#EFF6FF</color>
+    <color name="badge_tp">#B45309</color>
+    <color name="badge_tp_bg">#FFFBEB</color>
+    <color name="badge_note">#15803D</color>
+    <color name="badge_note_bg">#DCFCE7</color>
+    <color name="badge_en_attente">#C2410C</color>
+    <color name="badge_en_attente_bg">#FFEDD5</color>
 
     <!-- Couleurs spécifiques 3D & Relief -->
     <color name="surface_3d">#FFFCF5</color>
