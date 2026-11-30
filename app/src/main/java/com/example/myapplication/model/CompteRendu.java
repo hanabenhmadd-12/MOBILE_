@@ -171,6 +171,7 @@ public class CompteRendu {
         this.filiere = filiere;
     }
 
+    @com.google.firebase.firestore.Exclude
     public boolean isNote() {
         return "NOTE".equalsIgnoreCase(statut) || note >= 0;
     }

@@ -131,14 +131,7 @@ public class AuthController {
                             enregistrerSession(uid);
                             recupererProfilUtilisateur(uid, callback);
                         } else {
-                            Utilisateur localUser = localDatabase.checkLocalLogin(email, password);
-                            if (localUser != null) {
-                                enregistrerSession(localUser.getUid());
-                                callback.onSuccess(localUser);
-                            } else {
-                                String error = task.getException() != null ? task.getException().getMessage() : "Identifiants invalides";
-                                callback.onFailure(error);
-                            }
+                            callback.onFailure(messageErreur(task.getException(), "Identifiants invalides"));
                         }
                     }
                 });
@@ -192,7 +185,7 @@ public class AuthController {
                             data.put("role", "etudiant");
                             data.put("filiere", filiere);
 
-                            localDatabase.saveLocalUser(etudiant, password);
+                            localDatabase.saveLocalUser(etudiant, "");
 
                             mDatabase.collection("users").document(uid).set(data)
                                     .addOnCompleteListener(new OnCompleteListener<Void>() {
@@ -202,16 +195,7 @@ public class AuthController {
                                         }
                                     });
                         } else {
-                            String error = task.getException() != null ? task.getException().getMessage() : "Échec d'inscription";
-                            if (isOfflineOrConfigError(error)) {
-                                String localUid = "local_" + UUID.randomUUID().toString().substring(0, 8);
-                                enregistrerSession(localUid);
-                                Etudiant etudiant = new Etudiant(localUid, nom, email, filiere);
-                                localDatabase.saveLocalUser(etudiant, password);
-                                callback.onSuccess(etudiant);
-                            } else {
-                                callback.onFailure(error);
-                            }
+                            callback.onFailure(messageErreur(task.getException(), "Échec d'inscription"));
                         }
                     }
                 });
@@ -250,7 +234,7 @@ public class AuthController {
                             data.put("filieres", filieres);
                             data.put("matieres", matieres);
 
-                            localDatabase.saveLocalUser(enseignant, password);
+                            localDatabase.saveLocalUser(enseignant, "");
 
                             mDatabase.collection("users").document(uid).set(data)
                                     .addOnCompleteListener(new OnCompleteListener<Void>() {
@@ -260,19 +244,28 @@ public class AuthController {
                                         }
                                     });
                         } else {
-                            String error = task.getException() != null ? task.getException().getMessage() : "Échec d'inscription";
-                            if (isOfflineOrConfigError(error)) {
-                                String localUid = "local_" + UUID.randomUUID().toString().substring(0, 8);
-                                enregistrerSession(localUid);
-                                Enseignant enseignant = new Enseignant(localUid, nom, email, filieres, matieres);
-                                localDatabase.saveLocalUser(enseignant, password);
-                                callback.onSuccess(enseignant);
-                            } else {
-                                callback.onFailure(error);
-                            }
+                            callback.onFailure(messageErreur(task.getException(), "Échec d'inscription"));
                         }
                     }
                 });
+    }
+
+    /** Traduit les erreurs Firebase courantes en messages clairs pour l'utilisateur. */
+    private String messageErreur(Exception e, String defaut) {
+        if (e instanceof com.google.firebase.auth.FirebaseAuthUserCollisionException) {
+            return "Un compte existe déjà avec cette adresse e-mail.";
+        }
+        if (e instanceof com.google.firebase.auth.FirebaseAuthWeakPasswordException) {
+            return "Mot de passe trop faible (6 caractères minimum).";
+        }
+        if (e instanceof com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
+                || e instanceof com.google.firebase.auth.FirebaseAuthInvalidUserException) {
+            return "E-mail ou mot de passe incorrect.";
+        }
+        if (e instanceof com.google.firebase.FirebaseNetworkException) {
+            return "Pas de connexion Internet. Réessayez une fois connecté.";
+        }
+        return e != null && e.getMessage() != null ? e.getMessage() : defaut;
     }
 
     private boolean isOfflineOrConfigError(String errorMsg) {
@@ -329,34 +322,6 @@ public class AuthController {
                         callback.onLoaded(new ArrayList<>(set));
                     }
                 });
-    }
-
-    public void reinitialiserMotDePasse(final String email, final String nouveauMotDePasse, final ResetPasswordCallback callback) {
-        if (email == null || email.trim().isEmpty()) {
-            callback.onFailure("Veuillez saisir votre adresse email.");
-            return;
-        }
-        if (nouveauMotDePasse == null || nouveauMotDePasse.trim().length() < 6) {
-            callback.onFailure("Le nouveau mot de passe doit comporter au moins 6 caractères.");
-            return;
-        }
-
-        final String cleanEmail = email.trim();
-        final String cleanPass = nouveauMotDePasse.trim();
-
-        // 1. Réinitialisation dans la base de données locale
-        boolean updatedLocal = localDatabase.reinitialiserMotDePasse(cleanEmail, cleanPass);
-
-        // 2. Tentative d'envoi d'email de réinitialisation Firebase si configuré
-        try {
-            mAuth.sendPasswordResetEmail(cleanEmail);
-        } catch (Exception ignored) { }
-
-        if (updatedLocal) {
-            callback.onSuccess("Votre mot de passe a été réinitialisé avec succès ! Vous pouvez vous connecter.");
-        } else {
-            callback.onFailure("Aucun compte enregistré avec l'adresse : " + cleanEmail);
-        }
     }
 
     public void recupererProfilUtilisateur(final String uid, final AuthCallback callback) {

@@ -120,12 +120,14 @@ public class LoginActivity extends AppCompatActivity {
             etResetEmail.setText(emailActuel);
         }
 
+        // Réinitialisation sécurisée : Firebase envoie un lien par e-mail (plus de saisie directe du mot de passe)
+        ((View) etResetNewPassword.getParent().getParent()).setVisibility(View.GONE);
+        ((View) etResetConfirmPassword.getParent().getParent()).setVisibility(View.GONE);
+
         btnAnnuler.setOnClickListener(v -> dialog.dismiss());
 
         btnValider.setOnClickListener(v -> {
             String email = etResetEmail.getText() != null ? etResetEmail.getText().toString().trim() : "";
-            String newPass = etResetNewPassword.getText() != null ? etResetNewPassword.getText().toString().trim() : "";
-            String confirmPass = etResetConfirmPassword.getText() != null ? etResetConfirmPassword.getText().toString().trim() : "";
 
             if (email.isEmpty() || !Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
                 tvResetError.setVisibility(View.VISIBLE);
@@ -133,26 +135,13 @@ public class LoginActivity extends AppCompatActivity {
                 return;
             }
 
-            if (newPass.length() < 6) {
-                tvResetError.setVisibility(View.VISIBLE);
-                tvResetError.setText(getString(R.string.err_password_court));
-                return;
-            }
-
-            if (!newPass.equals(confirmPass)) {
-                tvResetError.setVisibility(View.VISIBLE);
-                tvResetError.setText("Les mots de passe ne correspondent pas.");
-                return;
-            }
-
             tvResetError.setVisibility(View.GONE);
 
-            authController.reinitialiserMotDePasse(email, newPass, new AuthController.ResetPasswordCallback() {
+            authController.reinitialiserMotDePasse(email, new AuthController.ResetPasswordCallback() {
                 @Override
                 public void onSuccess(String message) {
                     dialog.dismiss();
                     etEmail.setText(email);
-                    etPassword.setText(newPass);
                     Toast.makeText(LoginActivity.this, message, Toast.LENGTH_LONG).show();
                 }
 

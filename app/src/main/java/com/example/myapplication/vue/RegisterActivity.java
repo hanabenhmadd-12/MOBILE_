@@ -111,7 +111,7 @@ public class RegisterActivity extends AppCompatActivity {
         btnContinuerLocal = findViewById(R.id.btnContinuerLocal);
 
         ivCloseError.setOnClickListener(v -> masquerErreurInterface());
-        btnContinuerLocal.setOnClickListener(v -> finaliserInscriptionLocale());
+        btnContinuerLocal.setVisibility(View.GONE);
 
         cardRegisterForm = findViewById(R.id.cardRegisterForm);
         tilNom = findViewById(R.id.tilNom);

@@ -69,8 +69,8 @@ public class CompteRenduController {
         // Sauvegarde optimiste immédiate dans SQLite
         final CompteRendu crLocal = new CompteRendu(
                 crId,
-                idEtudiant != null ? idEtudiant : "etudiant_1",
-                nomEtudiant != null ? nomEtudiant : "Mohamed Ben Ali",
+                idEtudiant,
+                nomEtudiant != null ? nomEtudiant : "",
                 idDocument,
                 titreDocument,
                 fileUri != null ? fileUri.toString() : "",
@@ -85,50 +85,51 @@ public class CompteRenduController {
         );
         localDatabase.saveCompteRendu(crLocal);
 
-        // Réponse instantanée à l'utilisateur
-        callback.onSuccess(crLocal);
+        // Le document est écrit dans Firestore immédiatement (sans attendre Storage),
+        // le lien du fichier est ajouté ensuite dès que l'envoi est terminé.
+        final Map<String, Object> meta = new HashMap<>();
+        meta.put("id", crId);
+        meta.put("idEtudiant", idEtudiant);
+        meta.put("nomEtudiant", crLocal.getNomEtudiant());
+        meta.put("idDocument", idDocument);
+        meta.put("titreDocument", titreDocument);
+        meta.put("url", "");
+        meta.put("date", crLocal.getDate());
+        meta.put("note", -1.0);
+        meta.put("commentaire", "");
+        meta.put("statut", "EN_ATTENTE");
+        meta.put("dateNotation", 0L);
+        meta.put("descriptionEtudiant", crLocal.getDescriptionEtudiant());
+        meta.put("matiere", crLocal.getMatiere());
+        meta.put("filiere", crLocal.getFiliere());
 
-        if (fileUri == null) {
-            return;
-        }
-
-        try {
-            final StorageReference fileRef = mStorage.getReference().child("comptesRendus/" + System.currentTimeMillis() + "_" + fileName);
-
-            fileRef.putFile(fileUri).addOnSuccessListener(new OnSuccessListener<UploadTask.TaskSnapshot>() {
-                @Override
-                public void onSuccess(UploadTask.TaskSnapshot taskSnapshot) {
-                    fileRef.getDownloadUrl().addOnSuccessListener(new OnSuccessListener<Uri>() {
-                        @Override
-                        public void onSuccess(Uri downloadUri) {
-                            crLocal.setUrl(downloadUri.toString());
-                            mDatabase.collection("comptesRendus").document(crId).set(crLocal)
-                                    .addOnCompleteListener(new OnCompleteListener<Void>() {
-                                        @Override
-                                        public void onComplete(@NonNull Task<Void> task) {
-                                            localDatabase.saveCompteRendu(crLocal);
-                                            callback.onSuccess(crLocal);
-                                        }
-                                    });
-                        }
-                    }).addOnFailureListener(new OnFailureListener() {
-                        @Override
-                        public void onFailure(@NonNull Exception e) {
-                            // En cas de dummy API key, le mode local a déjà persisté
-                            callback.onSuccess(crLocal);
-                        }
-                    });
-                }
-            }).addOnFailureListener(new OnFailureListener() {
-                @Override
-                public void onFailure(@NonNull Exception e) {
-                    // Fallback local transparent
+        mDatabase.collection("comptesRendus").document(crId).set(meta)
+                .addOnSuccessListener(v -> {
                     callback.onSuccess(crLocal);
-                }
-            });
-        } catch (Exception e) {
-            // Environnement sans connexion Google valide
-            callback.onSuccess(crLocal);
+                    if (fileUri != null) {
+                        envoyerFichier(fileUri, fileName, crId, crLocal);
+                    }
+                })
+                .addOnFailureListener(e -> {
+                    // Hors ligne : Firestore met l'écriture en file d'attente, la copie locale reste valable
+                    callback.onSuccess(crLocal);
+                });
+    }
+
+    private void envoyerFichier(Uri fileUri, String fileName, final String crId, final CompteRendu crLocal) {
+        try {
+            final StorageReference fileRef = mStorage.getReference()
+                    .child("comptesRendus/" + crId + "_" + fileName);
+            fileRef.putFile(fileUri)
+                    .addOnSuccessListener(snap -> fileRef.getDownloadUrl().addOnSuccessListener(uri -> {
+                        crLocal.setUrl(uri.toString());
+                        localDatabase.saveCompteRendu(crLocal);
+                        Map<String, Object> upd = new HashMap<>();
+                        upd.put("url", uri.toString());
+                        mDatabase.collection("comptesRendus").document(crId).set(upd, SetOptions.merge());
+                    }));
+        } catch (Exception ignored) {
+            // Storage indisponible : le compte rendu reste enregistré sans pièce jointe distante
         }
     }
 
@@ -175,6 +176,9 @@ public class CompteRenduController {
                     .addOnCompleteListener(new OnCompleteListener<QuerySnapshot>() {
                         @Override
                         public void onComplete(@NonNull Task<QuerySnapshot> task) {
+                            if (!task.isSuccessful()) {
+                                android.util.Log.w("CompteRenduCtrl", "Lecture Firestore échouée", task.getException());
+                            }
                             if (task.isSuccessful() && task.getResult() != null && !task.getResult().isEmpty()) {
                                 List<CompteRendu> list = new ArrayList<>();
                                 for (QueryDocumentSnapshot doc : task.getResult()) {

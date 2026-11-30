@@ -72,11 +72,6 @@ public class NoteController {
                                     }
                                 }
                             }
-                            if (list.isEmpty()) {
-                                for (com.example.myapplication.model.Utilisateur u : allEtudiants) {
-                                    if (u instanceof Etudiant) list.add((Etudiant) u);
-                                }
-                            }
                             if (!list.isEmpty()) {
                                 callback.onSuccess(list);
                             } else {
@@ -148,9 +143,6 @@ public class NoteController {
                             callback.onSuccess(list);
                         } else {
                             List<Note> cached = localDatabase.getNotes("etudiant_id=?", new String[]{idEtudiant});
-                            if (cached.isEmpty()) {
-                                cached = localDatabase.getNotes("etudiant_id=?", new String[]{"etudiant_1"});
-                            }
                             if (!cached.isEmpty()) {
                                 callback.onSuccess(cached);
                             } else {
@@ -182,9 +174,6 @@ public class NoteController {
                             callback.onSuccess(list);
                         } else {
                             List<Note> cached = localDatabase.getNotes("matiere=? AND filiere=?", new String[]{matiere, filiere});
-                            if (cached.isEmpty()) {
-                                cached = localDatabase.getNotes(null, null);
-                            }
                             if (!cached.isEmpty()) {
                                 callback.onSuccess(cached);
                             } else {

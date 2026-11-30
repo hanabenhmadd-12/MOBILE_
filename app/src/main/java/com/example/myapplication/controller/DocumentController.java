@@ -68,7 +68,7 @@ public class DocumentController {
         final String docId = mDatabase.collection("documents").document().getId();
 
         String url = (fileUri != null && !fileUri.toString().trim().isEmpty()) ?
-                fileUri.toString() : ("https://fss.rnu.tn/cours/" + docId + ".pdf");
+                fileUri.toString() : "";
 
         final Document docLocal = new Document(
                 docId,
@@ -77,8 +77,8 @@ public class DocumentController {
                 matiere,
                 filiere,
                 url,
-                idEnseignant != null ? idEnseignant : "prof_1",
-                nomEnseignant != null ? nomEnseignant : "Prof. Slim Amor",
+                idEnseignant,
+                nomEnseignant != null ? nomEnseignant : "",
                 System.currentTimeMillis(),
                 description,
                 dateLimite
@@ -119,9 +119,6 @@ public class DocumentController {
     public void recupererDocumentsParFiliere(String filiere, final DocumentFetchCallback callback) {
         // Lecture immédiate depuis le cache local SQLite pour vitesse instantanée
         List<Document> listCached = localDatabase.getDocuments("filiere", filiere);
-        if (listCached.isEmpty()) {
-            listCached = localDatabase.getDocuments("filiere", "LSI1");
-        }
         final List<Document> cached = listCached;
         if (!cached.isEmpty()) {
             callback.onSuccess(cached);
@@ -159,9 +156,6 @@ public class DocumentController {
     public void recupererDocumentsParEnseignant(String idEnseignant, final DocumentFetchCallback callback) {
         // Lecture immédiate depuis SQLite
         List<Document> listCached = localDatabase.getDocuments("enseignant_id", idEnseignant);
-        if (listCached.isEmpty()) {
-            listCached = localDatabase.getDocuments("enseignant_id", "prof_1");
-        }
         final List<Document> cached = listCached;
         if (!cached.isEmpty()) {
             callback.onSuccess(cached);

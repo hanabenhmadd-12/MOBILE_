@@ -1,13 +1,13 @@
 {
   "project_info": {
-    "project_number": "123456789012",
-    "project_id": "uniconnect-fss-dummy",
-    "storage_bucket": "uniconnect-fss-dummy.appspot.com"
+    "project_number": "925200425470",
+    "project_id": "uniconnect-36a52",
+    "storage_bucket": "uniconnect-36a52.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:123456789012:android:1234567890abcdef",
+        "mobilesdk_app_id": "1:925200425470:android:23fef5f90f71afb5a5a0af",
         "android_client_info": {
           "package_name": "com.example.myapplication"
         }
@@ -15,7 +15,7 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyDummyKeyForBuildVerification12345"
+          "current_key": "AIzaSyDei7gnjDmt5WVLm8PBirVEIbkQ3rGMl6E"
         }
       ],
       "services": {

@@ -42,10 +42,11 @@ public class CompteRenduAdapter extends RecyclerView.Adapter<CompteRenduAdapter.
     }
 
     public void actualiserDonnees(List<CompteRendu> nouveauxComptesRendus) {
+        // Copie défensive : la liste reçue peut être la même instance que tousLesComptesRendus
+        List<CompteRendu> copie = nouveauxComptesRendus != null
+                ? new java.util.ArrayList<>(nouveauxComptesRendus) : new java.util.ArrayList<>();
         tousLesComptesRendus.clear();
-        if (nouveauxComptesRendus != null) {
-            tousLesComptesRendus.addAll(nouveauxComptesRendus);
-        }
+        tousLesComptesRendus.addAll(copie);
         comptesRendusFiltres.clear();
         comptesRendusFiltres.addAll(tousLesComptesRendus);
         notifyDataSetChanged();

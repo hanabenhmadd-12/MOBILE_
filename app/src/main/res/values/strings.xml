@@ -53,7 +53,7 @@
     <string name="title_home_etudiant">Espace Étudiant</string>
     <string name="title_home_enseignant">Espace Enseignant</string>
     <string name="welcome_etudiant">Bienvenue, %1$s !</string>
-    <string name="welcome_enseignant">Bienvenue, Prof. %1$s !</string>
+    <string name="welcome_enseignant">Bienvenue, %1$s !</string>
     <string name="label_enseignant_infos">Filières : %1$d | Matières : %2$d</string>
     <string name="btn_deconnexion">Se déconnecter</string>
 

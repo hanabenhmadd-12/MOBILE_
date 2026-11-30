@@ -73,7 +73,11 @@ public class MessageController {
     }
 
     public ListenerRegistration ecouterMessagesTempsReel(final String userId1, final String userId2, final MessageListenerCallback callback) {
+        // Seuls les messages où l'utilisateur est expéditeur ou destinataire sont téléchargés
         return mDatabase.collection("messages")
+                .where(com.google.firebase.firestore.Filter.or(
+                        com.google.firebase.firestore.Filter.equalTo("idExpediteur", userId1),
+                        com.google.firebase.firestore.Filter.equalTo("idDestinataire", userId1)))
                 .addSnapshotListener(new EventListener<QuerySnapshot>() {
                     @Override
                     public void onEvent(@Nullable QuerySnapshot value, @Nullable FirebaseFirestoreException error) {
